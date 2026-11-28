@@ -1,0 +1,32 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    EXAMSHIELD_PURGE_MINUTES=30
+
+# Install LibreOffice headless, poppler-utils (pdftotext), and metric-compatible open fonts
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libreoffice-writer \
+    libreoffice-common \
+    fonts-crosextra-carlito \
+    fonts-crosextra-caladea \
+    fonts-liberation \
+    fonts-dejavu-core \
+    poppler-utils \
+    libxml2-dev \
+    libxslt1-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && fc-cache -fv
+
+WORKDIR /app
+
+COPY backend/requirements.txt /app/backend/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r /app/backend/requirements.txt
+
+COPY backend /app/backend
+RUN pip install --no-cache-dir --no-deps -e /app/backend
+
+EXPOSE 8000
+
+CMD ["uvicorn", "examshield.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

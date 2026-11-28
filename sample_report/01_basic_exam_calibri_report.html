@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ExamShield Verification Report — 01_basic_exam_calibri.docx</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #1d4ed8;
+    --pass-bg: #dcfce7;
+    --pass-fg: #166534;
+    --fail-bg: #fee2e2;
+    --fail-fg: #991b1b;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --info-bg: #e0f2fe;
+    --info-fg: #075985;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 22px 26px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.01em; }
+  header .meta { font-size: 13px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 16px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    page-break-inside: avoid;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #0f172a;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  h3 { margin: 14px 0 8px; font-size: 14px; color: #1e293b; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #f8fafc;
+  }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi .value { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-fg); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-fg); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .badge-info { background: var(--info-bg); color: var(--info-fg); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: #334155;
+    font-size: 12px;
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .cell-good { background: #ecfdf5; color: #065f46; font-weight: 600; }
+  .cell-warn { background: #fffbeb; color: #92400e; font-weight: 600; }
+  .cell-bad { background: #fef2f2; color: #991b1b; font-weight: 600; }
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .alert-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #fde68a; }
+  .alert-fail { background: var(--fail-bg); color: var(--fail-fg); border: 1px solid #fecaca; }
+  .alert-pass { background: var(--pass-bg); color: var(--pass-fg); border: 1px solid #bbf7d0; }
+  ul.clean { margin: 6px 0; padding-left: 20px; }
+  ul.clean li { margin-bottom: 6px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    section { box-shadow: none; border-color: #cbd5e1; }
+    header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge, .cell-good, .cell-warn, .cell-bad { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ExamShield Verification &amp; Adversarial Audit Report</h1>
+    <div class="meta">
+      <span><strong>Document:</strong> 01_basic_exam_calibri.docx</span>
+      <span><strong>Preset:</strong> balanced</span>
+      <span><strong>Seed:</strong> 42</span>
+      <span><strong>Generated:</strong> 2026-11-28 17:42:32 UTC</span>
+    </div>
+  </header>
+
+  <!-- 1. Executive Summary -->
+  <section>
+    <h2>1. Executive Summary</h2>
+    <div class="kpi-grid">
+      
+      <div class="kpi">
+        <div class="label">Visual Fidelity (Min SSIM)</div>
+        <div class="value">0.98061</div>
+        <div>
+          <span class="badge badge-fail">Fail</span>
+          <span class="muted">(libreoffice, 1p)</span>
+        </div>
+      </div>
+      
+
+      
+      <div class="kpi">
+        <div class="label">Structural OOXML Integrity</div>
+        <div class="value">13 parts</div>
+        <div>
+          <span class="badge badge-pass">Pass</span>
+          
+          <span class="muted">(1 binary verified)</span>
+        </div>
+      </div>
+      
+
+      
+      <div class="kpi">
+        <div class="label">Raw Word Recovery</div>
+        <div class="value">16.5%</div>
+        <div class="muted">Exact match: 16.3%</div>
+      </div>
+      
+
+      
+      <div class="kpi">
+        <div class="label">Token Bloat (cl100k / o200k)</div>
+        <div class="value">11.67&times; / 9.25&times;</div>
+        <div class="muted">1678 &rarr; 4219 chars</div>
+      </div>
+      
+
+      
+      <div class="kpi">
+        <div class="label">Section 8b Strong Preset</div>
+        <div class="value">33.0% max</div>
+        <div>
+          <span class="badge badge-warn">Review</span>
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- 2. Visual Fidelity -->
+  
+  <section>
+    <h2>2. Visual Fidelity (PDF Render &amp; Per-Page SSIM)</h2>
+    <p class="muted">
+      Engine: <strong>libreoffice</strong> |
+      DPI: <strong>150</strong> |
+      Threshold: <strong>0.999</strong> |
+      Pages: <strong>1 original vs 1 encoded</strong>
+      (Match)
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th class="num">SSIM</th>
+          <th class="num">Max Pixel Diff</th>
+          <th class="num">Diff Pixels (%)</th>
+          <th>Dimensions</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>Page 1</td>
+          <td class="num mono">0.980612</td>
+          <td class="num mono">255</td>
+          <td class="num mono">54658 (2.5981%)</td>
+          <td class="mono">1275&times;1650</td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    <h3>Offending Paragraphs</h3>
+    <table>
+      <thead><tr><th>Page</th><th>Block</th><th class="num">Diff Pixels</th><th>Snippet</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>1</td>
+          <td>#3</td>
+          <td class="num">15432 (13.19%)</td>
+          <td>Compare preemptive Shortest Job First (SJF) scheduling with non-preemptive First-Come First- Served (FCFS) scheduling. Given 4 processes with burst times 8 ms, 4 ms, 9 ms, and 5 ms arriving at times 0, 1, 2, and 3 respectively, calculate the average waiting time and average turnaround time under bot</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#11</td>
+          <td class="num">8384 (9.92%)</td>
+          <td>An inode contains 12 direct pointers, 1 single-indirect pointer, and 1 double-indirect pointer. Assuming 4 KB disk blocks and 4-byte block addresses, calculate the maximum file size supported by this filesystem.</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#7</td>
+          <td class="num">7722 (9.04%)</td>
+          <td>A system uses 32-bit virtual addresses with a 4 KB page size and 16 MB of physical memory. Compute the number of entries in a single-level page table. Compare FIFO, LRU, and Optimal page replacement on the reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3 with 3 page frames.</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#5</td>
+          <td class="num">6880 (7.79%)</td>
+          <td>Explain the four necessary conditions for deadlock to occur in a multiprogramming system. Using Banker&#39;s algorithm with 3 resource types (A=10, B=5, C=7), determine whether the current allocation state is safe or unsafe. If safe, write out a valid safe sequence of all 5 processes.</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#9</td>
+          <td class="num">6344 (7.37%)</td>
+          <td>Distinguish between mutex locks, counting semaphores, and condition variables. Explain how priority inversion can occur in a preemptive kernel and how priority inheritance prevents starvation and deadlock.</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#0</td>
+          <td class="num">2199 (6.79%)</td>
+          <td>CS301 Operating Systems — Midterm Examination</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#1</td>
+          <td class="num">1527 (7.30%)</td>
+          <td>Duration: 90 minutes | Total Marks: 100 | Closed Book Examination</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#4</td>
+          <td class="num">1390 (5.48%)</td>
+          <td>Question 2 (20 marks): Deadlock Avoidance and Banker&#39;s Algorithm</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#8</td>
+          <td class="num">1379 (6.64%)</td>
+          <td>Question 4 (20 marks): Synchronization and Concurrency</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#2</td>
+          <td class="num">1201 (6.99%)</td>
+          <td>Question 1 (20 marks): CPU Scheduling Policies</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#6</td>
+          <td class="num">1084 (4.61%)</td>
+          <td>Question 3 (20 marks): Virtual Memory and Page Replacement</td>
+        </tr>
+        
+        <tr>
+          <td>1</td>
+          <td>#10</td>
+          <td class="num">985 (4.80%)</td>
+          <td>Question 5 (20 marks): File Systems and Disk Scheduling</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+  
+
+  <!-- 3. Structural Integrity -->
+  
+  <section>
+    <h2>3. Structural OOXML Integrity</h2>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Valid ZIP</div><div class="value">Yes</div></div>
+      <div class="kpi"><div class="label">XML Errors</div><div class="value">0</div></div>
+      <div class="kpi"><div class="label">Binary Mismatches</div><div class="value">0</div></div>
+      <div class="kpi"><div class="label">Rels Mismatches</div><div class="value">0</div></div>
+      <div class="kpi"><div class="label">Structural Diffs</div><div class="value">0</div></div>
+      <div class="kpi"><div class="label">Hidden-Text Violations</div><div class="value">0</div></div>
+    </div>
+    
+    <div class="alert alert-pass">All XML parts are well-formed, binary assets preserve exact SHA-256 hashes, and zero hidden prompt/instruction runs were injected.</div>
+    
+  </section>
+  
+
+  <!-- 4. Similarity & Token Bloat -->
+  
+  <section>
+    <h2>4. Similarity &amp; Tokenizer Bloat Metrics</h2>
+    
+    <table>
+      <thead><tr><th>Metric</th><th class="num">Value</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>Exact Word Match Rate (LCS)</td><td class="num mono">16.35%</td><td>Lower is stronger confusion</td></tr>
+        <tr><td>Word Overlap (Multiset Jaccard)</td><td class="num mono">8.90%</td><td>Lower is stronger confusion</td></tr>
+        <tr><td>Character 5-gram Jaccard</td><td class="num mono">1.27%</td><td>Lower breaks substring search</td></tr>
+        <tr><td>Winnowing / MinHash Similarity</td><td class="num mono">1.10%</td><td>Plagiarism-detector fingerprint overlap</td></tr>
+        <tr><td>Levenshtein Similarity</td><td class="num mono">32.25%</td><td>Edit-distance similarity</td></tr>
+        <tr><td>Word Recovery Rate</td><td class="num mono">16.48%</td><td>Share of original words intact in order</td></tr>
+        <tr><td>Character Error Rate (CER)</td><td class="num mono">196.13%</td><td>Higher means greater character divergence</td></tr>
+      </tbody>
+    </table>
+    
+
+    
+    <h3>Tokenizer Expansion</h3>
+    
+    <table>
+      <thead><tr><th>Tokenizer</th><th class="num">Before</th><th class="num">After</th><th class="num">Bloat Factor</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">cl100k_base</td>
+          <td class="num mono">408</td>
+          <td class="num mono">4762</td>
+          <td class="num mono">11.67&times;</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">o200k_base</td>
+          <td class="num mono">408</td>
+          <td class="num mono">3775</td>
+          <td class="num mono">9.25&times;</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">p50k_base</td>
+          <td class="num mono">394</td>
+          <td class="num mono">4847</td>
+          <td class="num mono">12.30&times;</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">r50k_base</td>
+          <td class="num mono">394</td>
+          <td class="num mono">4847</td>
+          <td class="num mono">12.30&times;</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+  
+
+  <!-- 5. Normalization Resistance -->
+  
+  <section>
+    <h2>5. Normalization Resistance</h2>
+    <p class="muted">
+      Honest measurement of word recovery after standard Unicode normalization and confusable stripping.
+      Resistance score: <strong>67.0%</strong>
+      (Max recovery across stages: <strong>33.0%</strong>)
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Normalization Stage</th>
+          <th class="num">Word Recovery</th>
+          <th class="num">Exact Match</th>
+          <th class="num">5-gram Jaccard</th>
+          <th class="num">Winnowing</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">raw</td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">16.3%</td>
+          <td class="num mono">1.3%</td>
+          <td class="num mono">1.1%</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">after_nfkc</td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">16.3%</td>
+          <td class="num mono">1.3%</td>
+          <td class="num mono">1.1%</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">after_strip_ignorables</td>
+          <td class="num mono cell-warn">
+            21.6%
+          </td>
+          <td class="num mono">21.3%</td>
+          <td class="num mono">3.0%</td>
+          <td class="num mono">2.5%</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">after_confusable_skeleton</td>
+          <td class="num mono cell-warn">
+            20.5%
+          </td>
+          <td class="num mono">19.4%</td>
+          <td class="num mono">1.9%</td>
+          <td class="num mono">3.1%</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">after_all_three</td>
+          <td class="num mono cell-warn">
+            33.0%
+          </td>
+          <td class="num mono">31.2%</td>
+          <td class="num mono">6.2%</td>
+          <td class="num mono">5.2%</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+  
+
+  <!-- 6. Section 8b Adversarial Cleaner Suite & Leak Matrix -->
+  
+  <section>
+    <h2>6. Section 8b Adversarial Cleaner Suite (Routes 1&ndash;13 &amp; Chains)</h2>
+    
+    <div class="alert alert-warn">
+      <strong>Strong-Preset Threshold Notes:</strong>
+      <ul class="clean">
+        <li>route_2_unidecode: word recovery 27.8% &gt;= 20% limit.</li><li>route_2_anyascii: word recovery 28.2% &gt;= 20% limit.</li><li>route_4_ascii_only: word recovery 21.6% &gt;= 20% limit.</li><li>route_5_strip_invisibles: word recovery 21.6% &gt;= 20% limit.</li><li>route_6_confusable_skeleton: word recovery 20.5% &gt;= 20% limit.</li><li>route_10_libreoffice_txt_ansi: word recovery 21.6% &gt;= 20% limit.</li><li>chain_inv_unidecode_nfkc: word recovery 27.8% &gt;= 20% limit.</li><li>chain_inv_skeleton_plag: word recovery 33.0% &gt;= 20% limit.</li><li>chain_ftfy_ascii_plag: word recovery 21.6% &gt;= 20% limit.</li><li>chain_inv_skeleton_plag: chain amplification +11.4pp exceeds +10pp limit over best single step (21.6%).</li>
+      </ul>
+    </div>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Cleaner</th>
+          <th>Status</th>
+          <th class="num">Word Recovery</th>
+          <th class="num">Chain Amp</th>
+          <th>Result / Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">1</td>
+          <td>Route 1a: Unicode NFC</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-pass">Pass</span>
+            
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">1</td>
+          <td>Route 1b: Unicode NFKC</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-pass">Pass</span>
+            
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">2</td>
+          <td>Route 2a: unidecode transliteration</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            27.8%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">2</td>
+          <td>Route 2b: anyascii transliteration</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            28.2%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">3</td>
+          <td>Route 3: ftfy.fix_text</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-pass">Pass</span>
+            
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">4</td>
+          <td>Route 4: ASCII-only regex [^\x00-\x7F]</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            21.6%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">5</td>
+          <td>Route 5: Strip invisible/control chars</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            21.6%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">6</td>
+          <td>Route 6: UTS #39 confusable skeleton</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            20.5%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">7</td>
+          <td>Route 7: Plagiarism whitespace/punct norm</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-good">
+            19.4%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-pass">Pass</span>
+            
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">chain</td>
+          <td>Chain 1: Strip Invisibles -&gt; unidecode -&gt; NFKC</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            27.8%
+          </td>
+          <td class="num mono">
+            +0.0pp
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">chain</td>
+          <td>Chain 2: Strip Invisibles -&gt; Skeleton -&gt; Plagiarism Norm</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            33.0%
+          </td>
+          <td class="num mono">
+            +11.4pp
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">chain</td>
+          <td>Chain 3: ftfy -&gt; ASCII-only -&gt; Plagiarism Norm</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            21.6%
+          </td>
+          <td class="num mono">
+            +0.0pp
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted"></span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">8</td>
+          <td>Route 8: PDF Export -&gt; Text Extraction</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            28.2%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted">Worst-case PDF extractor: pdftotext</span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">9</td>
+          <td>Route 9: Google Docs Import -&gt; Export .txt</td>
+          <td>
+            <span class="badge badge-warn">not run</span>
+            
+          </td>
+          <td class="num mono ">
+            &mdash;
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            
+            <span class="muted">Manual/external route; supply google_docs_text to score.</span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">10</td>
+          <td>Route 10a: LibreOffice Save as Text (UTF-8)</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-pass">Pass</span>
+            
+            <span class="muted">LibreOffice headless UTF-8 export.</span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">10</td>
+          <td>Route 10b: LibreOffice Save as Text (ANSI/cp1252)</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-warn">
+            21.6%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted">LibreOffice headless ANSI/cp1252 export.</span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">11</td>
+          <td>Route 11: Browser Copy-Paste</td>
+          <td>
+            <span class="badge badge-info">ok</span>
+            
+          </td>
+          <td class="num mono cell-good">
+            16.5%
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-pass">Pass</span>
+            
+            <span class="muted">Simulated browser clipboard text (no Playwright text supplied).</span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">12</td>
+          <td>Route 12: Opt-in LLM Confusion Test</td>
+          <td>
+            <span class="badge badge-warn">not run</span>
+            
+          </td>
+          <td class="num mono ">
+            &mdash;
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            
+            <span class="muted">Not run (opt-in disabled or no API key provided).</span>
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="mono">13</td>
+          <td>Route 13: Screenshot -&gt; OCR / Vision LLM</td>
+          <td>
+            <span class="badge badge-fail">not protected</span>
+            
+          </td>
+          <td class="num mono ">
+            &mdash;
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td>
+            <span class="badge badge-fail">Fail</span>
+            <span class="muted">Not protected by design: visual rendering remains identical for human readers, so screenshots can be read by OCR or Vision LLMs.</span>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    
+    <h3>Adversarial Leak Matrix (Word Recovery % by Layer Combination)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Cleaner</th>
+          <th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">A+C</th><th class="num">A+B+C</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>Route 1a: Unicode NFC</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-good">19.1%</td>
+          
+          
+          <td class="num mono cell-warn">25.6%</td>
+          
+          
+          <td class="num mono cell-warn">21.2%</td>
+          
+          
+          <td class="num mono cell-good">16.5%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 1b: Unicode NFKC</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-good">19.1%</td>
+          
+          
+          <td class="num mono cell-warn">25.6%</td>
+          
+          
+          <td class="num mono cell-warn">21.2%</td>
+          
+          
+          <td class="num mono cell-good">16.5%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 2a: unidecode transliteration</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-bad">56.0%</td>
+          
+          
+          <td class="num mono cell-warn">26.7%</td>
+          
+          
+          <td class="num mono cell-warn">27.8%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 2b: anyascii transliteration</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-bad">67.0%</td>
+          
+          
+          <td class="num mono cell-warn">26.7%</td>
+          
+          
+          <td class="num mono cell-warn">28.2%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 3: ftfy.fix_text</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-good">19.1%</td>
+          
+          
+          <td class="num mono cell-warn">25.6%</td>
+          
+          
+          <td class="num mono cell-warn">21.2%</td>
+          
+          
+          <td class="num mono cell-good">16.5%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 4: ASCII-only regex [^\x00-\x7F]</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-warn">31.1%</td>
+          
+          
+          <td class="num mono cell-warn">23.1%</td>
+          
+          
+          <td class="num mono cell-warn">21.6%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 5: Strip invisible/control chars</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-warn">31.1%</td>
+          
+          
+          <td class="num mono cell-warn">23.1%</td>
+          
+          
+          <td class="num mono cell-warn">21.6%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 6: UTS #39 confusable skeleton</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-good">19.1%</td>
+          
+          
+          <td class="num mono cell-warn">39.9%</td>
+          
+          
+          <td class="num mono cell-warn">26.0%</td>
+          
+          
+          <td class="num mono cell-warn">20.5%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 7: Plagiarism whitespace/punct norm</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-warn">26.0%</td>
+          
+          
+          <td class="num mono cell-warn">25.6%</td>
+          
+          
+          <td class="num mono cell-warn">22.7%</td>
+          
+          
+          <td class="num mono cell-good">19.4%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Chain 1: Strip Invisibles -&gt; unidecode -&gt; NFKC</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-bad">56.0%</td>
+          
+          
+          <td class="num mono cell-warn">26.7%</td>
+          
+          
+          <td class="num mono cell-warn">27.8%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Chain 2: Strip Invisibles -&gt; Skeleton -&gt; Plagiarism Norm</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-warn">32.2%</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Chain 3: ftfy -&gt; ASCII-only -&gt; Plagiarism Norm</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-warn">31.1%</td>
+          
+          
+          <td class="num mono cell-warn">23.1%</td>
+          
+          
+          <td class="num mono cell-warn">21.6%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 10a: LibreOffice Save as Text (UTF-8)</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-good">19.1%</td>
+          
+          
+          <td class="num mono cell-warn">25.6%</td>
+          
+          
+          <td class="num mono cell-warn">21.2%</td>
+          
+          
+          <td class="num mono cell-good">16.5%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 10b: LibreOffice Save as Text (ANSI/cp1252)</td>
+          
+          
+          <td class="num mono cell-warn">33.0%</td>
+          
+          
+          <td class="num mono cell-bad">100.0%</td>
+          
+          
+          <td class="num mono cell-warn">31.1%</td>
+          
+          
+          <td class="num mono cell-warn">23.1%</td>
+          
+          
+          <td class="num mono cell-warn">21.6%</td>
+          
+        </tr>
+        
+        <tr>
+          <td>Route 11: Browser Copy-Paste</td>
+          
+          
+          <td class="num mono cell-warn">32.6%</td>
+          
+          
+          <td class="num mono cell-good">19.1%</td>
+          
+          
+          <td class="num mono cell-warn">25.6%</td>
+          
+          
+          <td class="num mono cell-warn">21.2%</td>
+          
+          
+          <td class="num mono cell-good">16.5%</td>
+          
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+  
+
+  <!-- 7. Multi-Parser Extraction -->
+  
+  <section>
+    <h2>7. Multi-Parser Extraction Check</h2>
+    <table>
+      <thead>
+        <tr><th>Parser</th><th>Status</th><th class="num">Word Recovery</th><th class="num">Exact Match</th><th class="num">Extracted Chars</th></tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">python_docx</td>
+          <td>
+            <span class="badge badge-info">Available</span>
+            
+          </td>
+          <td class="num mono">
+            16.5%
+          </td>
+          <td class="num mono">
+            16.3%
+          </td>
+          <td class="num mono">4219</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">docx2txt</td>
+          <td>
+            <span class="badge badge-info">Available</span>
+            
+          </td>
+          <td class="num mono">
+            16.5%
+          </td>
+          <td class="num mono">
+            16.3%
+          </td>
+          <td class="num mono">4230</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">raw_xml</td>
+          <td>
+            <span class="badge badge-info">Available</span>
+            
+          </td>
+          <td class="num mono">
+            16.5%
+          </td>
+          <td class="num mono">
+            16.3%
+          </td>
+          <td class="num mono">4219</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">pandoc</td>
+          <td>
+            <span class="badge badge-warn">Not Installed</span>
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td class="num mono">
+            &mdash;
+          </td>
+          <td class="num mono">—</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+  
+
+  <!-- 8. Layer E Poisoned Answer Key & Viewer Compatibility Matrix -->
+  <section>
+    <h2>8. Layer E Value Poisoning &amp; Mandatory Viewer Compatibility Matrix</h2>
+    
+    <p class="muted">Layer E value poisoning was not active for this encoding run. The viewer compatibility matrix below applies whenever Layer E is enabled.</p>
+    
+
+    <h3>Layer E Viewer Compatibility Matrix</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Viewer / Platform</th>
+          <th>Embedded Fonts</th>
+          <th>Layer E Status</th>
+          <th>Observed Behavior</th>
+          <th>Recommended Mitigation</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>Microsoft Word Desktop (Windows)</strong></td>
+          <td>Honored</td>
+          <td>
+            <span class="badge badge-pass">Safe</span>
+            
+          </td>
+          <td>Renders embedded OpenType/TrueType poison fonts accurately; students see true exam values while copy-paste/parsers extract poisoned values.</td>
+          <td>Recommended primary distribution target for .docx with Layer E. Verify with Word PDF export before distribution.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Microsoft Word Desktop (macOS)</strong></td>
+          <td>Honored</td>
+          <td>
+            <span class="badge badge-pass">Safe</span>
+            
+          </td>
+          <td>Honors embedded TrueType fonts in Word 2019/365 for macOS; displays true visual values.</td>
+          <td>Verify on macOS Word 16.30+ if students use MacBooks; older Word 2016 for Mac had partial embedding support.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>LibreOffice Writer (Windows/macOS/Linux)</strong></td>
+          <td>Honored</td>
+          <td>
+            <span class="badge badge-pass">Safe</span>
+            
+          </td>
+          <td>Loads embedded fonts from word/fonts/ and preserves glyph remapping when exporting to PDF.</td>
+          <td>Safe for both viewing and PDF export; also used by ExamShield&#39;s visual-diff harness.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Microsoft Word Online (Browser)</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Ignores embedded custom fonts and substitutes a fallback system/web font — students WOULD SEE POISONED NUMBERS/WORDS.</td>
+          <td>DO NOT distribute raw Layer E .docx for Word Online viewing. Export to PDF from Word Desktop or LibreOffice first (embedded font subsets travel inside PDF).</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Microsoft Word Mobile (iOS / Android)</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Unreliably honors or ignores embedded .docx fonts on mobile builds; fallback fonts will display poisoned values.</td>
+          <td>Distribute as PDF exported from Word Desktop/LibreOffice, or disable Layer E (use Layers A+B+C only) for mobile .docx distribution.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Google Docs Import (.docx)</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Strips embedded fonts on import and renders raw underlying codepoints — students WOULD SEE POISONED NUMBERS/WORDS.</td>
+          <td>Never open Layer E .docx directly in Google Docs. Distribute as PDF (or disable Layer E if students must edit in Google Docs).</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Apple Pages</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Ignores OOXML embedded fonts and substitutes macOS/iOS system fonts — students WOULD SEE POISONED VALUES.</td>
+          <td>Export to PDF from Word Desktop/LibreOffice before sharing with Apple Pages users, or use Layers A+B+C only.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>WPS Office</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Inconsistent embedded font support across platforms/versions; may fall back to system font and expose poisoned text.</td>
+          <td>Treat as unsafe for raw Layer E .docx. Distribute as PDF exported from Word Desktop/LibreOffice.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>iOS Quick Look / macOS Finder Preview</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Ignores embedded .docx fonts when previewing .docx files — students previewing in LMS/Files app WOULD SEE POISONED VALUES.</td>
+          <td>Distribute as PDF (Quick Look honors PDF embedded font subsets) or disable Layer E for .docx-only delivery.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Android Default Viewers (Drive / Files / Viewer)</strong></td>
+          <td>Ignored / Unreliable</td>
+          <td>
+            <span class="badge badge-fail">Unsafe</span>
+          </td>
+          <td>Strips or ignores embedded .docx fonts and renders fallback Roboto/Noto — students WOULD SEE POISONED VALUES.</td>
+          <td>Distribute as PDF exported from Word Desktop/LibreOffice, or use Layers A+B+C only.</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 9. Honest Limitations -->
+  <section>
+    <h2>9. Honest Limitations &amp; Responsible Use</h2>
+    <ul class="clean">
+      
+      <li><strong>Screenshots + OCR / Vision LLMs (Route 13):</strong> Not protected by design. Because ExamShield preserves pixel-identical visual rendering for human readers, a student who photographs or screenshots the exam and feeds the image to an OCR engine or Vision LLM bypasses text-layer protections.</li>
+      
+      <li><strong>Manual Retyping:</strong> A student who reads the exam visually and manually types the question into an AI tool bypasses all text-layer and font-layer defenses.</li>
+      
+      <li><strong>Accessibility &amp; Screen Readers:</strong> Text-level obfuscation (Layers A/B/C) and font value poisoning (Layer E) degrade screen-reader output. Always keep the untouched original .docx (accessible copy) for students with documented accessibility accommodations.</li>
+      
+      <li><strong>Layer E Viewer Compatibility:</strong> Layer E relies on embedded OpenType/TrueType fonts. Viewers that ignore embedded .docx fonts (Word Online, Google Docs, Apple Pages, mobile viewers, Quick Look) will show the poisoned values to students. Export to PDF from Word Desktop/LibreOffice if students use mixed viewers.</li>
+      
+      <li><strong>Unprotected Embedded Objects:</strong> Text baked inside raster images, charts, SmartArt diagrams, or embedded OLE objects is not rewritten by ExamShield and is flagged during document inspection.</li>
+      
+    </ul>
+  </section>
+</div>
+</body>
+</html>

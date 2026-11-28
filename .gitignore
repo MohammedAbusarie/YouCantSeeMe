@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local OS / IDE / temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.env
+
+# Excluded per user request
+README.md

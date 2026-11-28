@@ -1,0 +1,1380 @@
+{
+  "document_name": "01_basic_exam_calibri.docx",
+  "preset": "balanced",
+  "seed": 42,
+  "visual": {
+    "passed": false,
+    "engine": "libreoffice",
+    "dpi": 150,
+    "ssim_threshold": 0.999,
+    "diff_pixel_threshold": 10,
+    "original_pdf_path": "f:\\YouCantSeeMe\\sample_report\\visual_diff\\pdf_original\\01_basic_exam_calibri.pdf",
+    "encoded_pdf_path": "f:\\YouCantSeeMe\\sample_report\\visual_diff\\pdf_encoded\\01_basic_exam_calibri_encoded.pdf",
+    "original_page_count": 1,
+    "encoded_page_count": 1,
+    "page_count_match": true,
+    "min_ssim": 0.980612,
+    "mean_ssim": 0.980612,
+    "max_pixel_diff": 255,
+    "pages": [
+      {
+        "page_number": 1,
+        "passed": false,
+        "ssim": 0.980612,
+        "max_pixel_diff": 255,
+        "diff_pixel_count": 54658,
+        "diff_pixel_percent": 2.598122,
+        "original_size": [
+          1275,
+          1650
+        ],
+        "encoded_size": [
+          1275,
+          1650
+        ],
+        "dimension_mismatch": false,
+        "diff_overlay_path": "f:\\YouCantSeeMe\\sample_report\\visual_diff\\diffs\\page_001_diff.png",
+        "side_by_side_path": "f:\\YouCantSeeMe\\sample_report\\visual_diff\\diffs\\page_001_side_by_side.png",
+        "diff_overlay_base64": null,
+        "side_by_side_base64": null
+      }
+    ],
+    "offending_paragraphs": [
+      {
+        "page_number": 1,
+        "block_index": 3,
+        "bbox": [
+          90.1,
+          170.93,
+          522.89,
+          230.7
+        ],
+        "text": "Compare preemptive Shortest Job First (SJF) scheduling with non-preemptive First-Come First- Served (FCFS) scheduling. Given 4 processes with burst times 8 ms, 4 ms, 9 ms, and 5 ms arriving at times 0, 1, 2, and 3 respectively, calculate the average waiting time and average turnaround time under bot",
+        "diff_pixel_count": 15432,
+        "diff_pixel_percent": 13.1894
+      },
+      {
+        "page_number": 1,
+        "block_index": 11,
+        "bbox": [
+          90.1,
+          518.98,
+          505.49,
+          563.3
+        ],
+        "text": "An inode contains 12 direct pointers, 1 single-indirect pointer, and 1 double-indirect pointer. Assuming 4 KB disk blocks and 4-byte block addresses, calculate the maximum file size supported by this filesystem.",
+        "diff_pixel_count": 8384,
+        "diff_pixel_percent": 9.9234
+      },
+      {
+        "page_number": 1,
+        "block_index": 7,
+        "bbox": [
+          90.1,
+          352.68,
+          506.14,
+          397.0
+        ],
+        "text": "A system uses 32-bit virtual addresses with a 4 KB page size and 16 MB of physical memory. Compute the number of entries in a single-level page table. Compare FIFO, LRU, and Optimal page replacement on the reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3 with 3 page frames.",
+        "diff_pixel_count": 7722,
+        "diff_pixel_percent": 9.0362
+      },
+      {
+        "page_number": 1,
+        "block_index": 5,
+        "bbox": [
+          90.1,
+          269.53,
+          524.49,
+          313.85
+        ],
+        "text": "Explain the four necessary conditions for deadlock to occur in a multiprogramming system. Using Banker's algorithm with 3 resource types (A=10, B=5, C=7), determine whether the current allocation state is safe or unsafe. If safe, write out a valid safe sequence of all 5 processes.",
+        "diff_pixel_count": 6880,
+        "diff_pixel_percent": 7.7943
+      },
+      {
+        "page_number": 1,
+        "block_index": 9,
+        "bbox": [
+          90.1,
+          435.83,
+          508.88,
+          480.15
+        ],
+        "text": "Distinguish between mutex locks, counting semaphores, and condition variables. Explain how priority inversion can occur in a preemptive kernel and how priority inheritance prevents starvation and deadlock.",
+        "diff_pixel_count": 6344,
+        "diff_pixel_percent": 7.373
+      },
+      {
+        "page_number": 1,
+        "block_index": 0,
+        "bbox": [
+          90.1,
+          96.32,
+          425.62,
+          115.84
+        ],
+        "text": "CS301 Operating Systems — Midterm Examination",
+        "diff_pixel_count": 2199,
+        "diff_pixel_percent": 6.7904
+      },
+      {
+        "page_number": 1,
+        "block_index": 1,
+        "bbox": [
+          90.1,
+          118.68,
+          391.74,
+          132.1
+        ],
+        "text": "Duration: 90 minutes | Total Marks: 100 | Closed Book Examination",
+        "diff_pixel_count": 1527,
+        "diff_pixel_percent": 7.2985
+      },
+      {
+        "page_number": 1,
+        "block_index": 4,
+        "bbox": [
+          90.1,
+          242.73,
+          426.17,
+          257.37
+        ],
+        "text": "Question 2 (20 marks): Deadlock Avoidance and Banker's Algorithm",
+        "diff_pixel_count": 1390,
+        "diff_pixel_percent": 5.4768
+      },
+      {
+        "page_number": 1,
+        "block_index": 8,
+        "bbox": [
+          90.1,
+          409.03,
+          372.18,
+          423.67
+        ],
+        "text": "Question 4 (20 marks): Synchronization and Concurrency",
+        "diff_pixel_count": 1379,
+        "diff_pixel_percent": 6.6442
+      },
+      {
+        "page_number": 1,
+        "block_index": 2,
+        "bbox": [
+          90.1,
+          144.13,
+          323.19,
+          158.77
+        ],
+        "text": "Question 1 (20 marks): CPU Scheduling Policies",
+        "diff_pixel_count": 1201,
+        "diff_pixel_percent": 6.9887
+      },
+      {
+        "page_number": 1,
+        "block_index": 6,
+        "bbox": [
+          90.1,
+          325.88,
+          401.27,
+          340.52
+        ],
+        "text": "Question 3 (20 marks): Virtual Memory and Page Replacement",
+        "diff_pixel_count": 1084,
+        "diff_pixel_percent": 4.6112
+      },
+      {
+        "page_number": 1,
+        "block_index": 10,
+        "bbox": [
+          90.1,
+          492.18,
+          368.7,
+          506.82
+        ],
+        "text": "Question 5 (20 marks): File Systems and Disk Scheduling",
+        "diff_pixel_count": 985,
+        "diff_pixel_percent": 4.8025
+      }
+    ],
+    "error": null
+  },
+  "structural": {
+    "passed": true,
+    "valid_zip": true,
+    "xml_errors": [],
+    "binary_asset_mismatches": [],
+    "rels_mismatches": [],
+    "structural_diffs": [],
+    "hidden_text_violations": [],
+    "checked_parts_count": 13,
+    "binary_assets_verified": 1
+  },
+  "parsers": {
+    "python_docx": {
+      "available": true,
+      "word_recovery_rate": 0.164835,
+      "exact_match_rate": 0.163498,
+      "char_count": 4219
+    },
+    "docx2txt": {
+      "available": true,
+      "word_recovery_rate": 0.164835,
+      "exact_match_rate": 0.163498,
+      "char_count": 4230
+    },
+    "raw_xml": {
+      "available": true,
+      "word_recovery_rate": 0.164835,
+      "exact_match_rate": 0.163498,
+      "char_count": 4219
+    },
+    "pandoc": {
+      "available": false,
+      "word_recovery_rate": null,
+      "exact_match_rate": null,
+      "char_count": null
+    }
+  },
+  "similarity": {
+    "exact_match_rate": 0.163498,
+    "word_overlap": 0.089027,
+    "char_ngram_jaccard": 0.012668,
+    "winnowing_shingle_similarity": 0.010969,
+    "levenshtein_similarity": 0.322537,
+    "word_recovery_rate": 0.164835,
+    "char_error_rate": 1.961263
+  },
+  "tokens": {
+    "tokenizers": {
+      "cl100k_base": {
+        "tokens_before": 408,
+        "tokens_after": 4762,
+        "bloat_factor": 11.6716,
+        "exact_tokenizer": true
+      },
+      "o200k_base": {
+        "tokens_before": 408,
+        "tokens_after": 3775,
+        "bloat_factor": 9.2525,
+        "exact_tokenizer": true
+      },
+      "p50k_base": {
+        "tokens_before": 394,
+        "tokens_after": 4847,
+        "bloat_factor": 12.302,
+        "exact_tokenizer": true
+      },
+      "r50k_base": {
+        "tokens_before": 394,
+        "tokens_after": 4847,
+        "bloat_factor": 12.302,
+        "exact_tokenizer": true
+      }
+    },
+    "cl100k_before": 408,
+    "cl100k_after": 4762,
+    "cl100k_bloat": 11.6716,
+    "o200k_before": 408,
+    "o200k_after": 3775,
+    "o200k_bloat": 9.2525,
+    "secondary_tokenizer": "p50k_base",
+    "secondary_before": 394,
+    "secondary_after": 4847,
+    "secondary_bloat": 12.302,
+    "char_count_before": 1678,
+    "char_count_after": 4219,
+    "char_expansion_ratio": 2.5143,
+    "text_field_warning": false,
+    "text_field_limit": 65535
+  },
+  "normalization": {
+    "stages": {
+      "raw": {
+        "exact_match_rate": 0.163498,
+        "word_overlap": 0.089027,
+        "char_ngram_jaccard": 0.012668,
+        "winnowing_shingle_similarity": 0.010969,
+        "levenshtein_similarity": 0.322537,
+        "word_recovery_rate": 0.164835,
+        "char_error_rate": 1.961263
+      },
+      "after_nfkc": {
+        "exact_match_rate": 0.163498,
+        "word_overlap": 0.089027,
+        "char_ngram_jaccard": 0.012668,
+        "winnowing_shingle_similarity": 0.010969,
+        "levenshtein_similarity": 0.322537,
+        "word_recovery_rate": 0.164835,
+        "char_error_rate": 1.961263
+      },
+      "after_strip_ignorables": {
+        "exact_match_rate": 0.212928,
+        "word_overlap": 0.119149,
+        "char_ngram_jaccard": 0.029813,
+        "winnowing_shingle_similarity": 0.024626,
+        "levenshtein_similarity": 0.566746,
+        "word_recovery_rate": 0.216117,
+        "char_error_rate": 0.585221
+      },
+      "after_confusable_skeleton": {
+        "exact_match_rate": 0.193916,
+        "word_overlap": 0.107368,
+        "char_ngram_jaccard": 0.01874,
+        "winnowing_shingle_similarity": 0.03125,
+        "levenshtein_similarity": 0.376463,
+        "word_recovery_rate": 0.205128,
+        "char_error_rate": 1.869487
+      },
+      "after_all_three": {
+        "exact_match_rate": 0.311787,
+        "word_overlap": 0.184685,
+        "char_ngram_jaccard": 0.0625,
+        "winnowing_shingle_similarity": 0.051852,
+        "levenshtein_similarity": 0.661502,
+        "word_recovery_rate": 0.32967,
+        "char_error_rate": 0.506555
+      }
+    },
+    "raw_word_recovery": 0.164835,
+    "nfkc_word_recovery": 0.164835,
+    "strip_ignorables_word_recovery": 0.216117,
+    "skeleton_word_recovery": 0.205128,
+    "combined_word_recovery": 0.32967,
+    "max_word_recovery": 0.32967,
+    "resistance_score": 0.67033
+  },
+  "adversarial": {
+    "strong_preset_passed": false,
+    "max_evaluated_recovery": 0.32967,
+    "max_evaluated_recovery_pct": 32.97,
+    "worst_cleaner_id": "chain_inv_skeleton_plag",
+    "failure_reasons": [
+      "route_2_unidecode: word recovery 27.8% >= 20% limit.",
+      "route_2_anyascii: word recovery 28.2% >= 20% limit.",
+      "route_4_ascii_only: word recovery 21.6% >= 20% limit.",
+      "route_5_strip_invisibles: word recovery 21.6% >= 20% limit.",
+      "route_6_confusable_skeleton: word recovery 20.5% >= 20% limit.",
+      "route_10_libreoffice_txt_ansi: word recovery 21.6% >= 20% limit.",
+      "chain_inv_unidecode_nfkc: word recovery 27.8% >= 20% limit.",
+      "chain_inv_skeleton_plag: word recovery 33.0% >= 20% limit.",
+      "chain_ftfy_ascii_plag: word recovery 21.6% >= 20% limit.",
+      "chain_inv_skeleton_plag: chain amplification +11.4pp exceeds +10pp limit over best single step (21.6%)."
+    ],
+    "pass_thresholds": {
+      "max_word_recovery": 0.2,
+      "max_chain_amplification": 0.1
+    },
+    "results": {
+      "route_1_nfc": {
+        "cleaner_id": "route_1_nfc",
+        "name": "Route 1a: Unicode NFC",
+        "route": "1",
+        "status": "ok",
+        "word_recovery_rate": 0.164835,
+        "word_recovery_pct": 16.48,
+        "similarity_metrics": {
+          "exact_match_rate": 0.163498,
+          "word_overlap": 0.089027,
+          "char_ngram_jaccard": 0.012668,
+          "winnowing_shingle_similarity": 0.010969,
+          "levenshtein_similarity": 0.322537,
+          "word_recovery_rate": 0.164835,
+          "char_error_rate": 1.961263
+        },
+        "cleaned_preview": "С‎Ѕ301 ‎‮‭n‎g‎‎‎‬‏‭rati‎‎‎‬‏‭е‬р‎О‬‎ ‎‮‭m‎ѕ‬‏‭Syste‎‎‎‬‬‎ — ‎‮‭te‎rm‬ԁ‎і‎‎‎‎M‬‎ ‎‮‭оn‬‏‭ati‎‬‏‭і‎n‎‎‬‏‭Е‎xa‎‎‎m‬‬‎\n‎‮‭а‎ti‎‎о‬‎‎‎ru‎D‬‎n‎‎: 90 ‎‮‭te‎ѕ‬u‎‎nі‎m‬‎ | ‎‮‭ta‎l‬‏‭To‎‎‬‬‎ ‎‮k‎rаМ‬‎ѕ: 100 | ‎‮‭s‎‎еԁ‬‎o‎‎l‎С‬‎ ‎‮‎‎‎k‎оо‎‎B‬‎ ‎‮‭ti‎‎о‎n‬а‎‎‎n‭m‎і‬‏‭E‎xa‎‎‬‬‎\n‎‮‭о‎n‎‎‎‬‏‭sti‎‎‬‏‭Q‎u‎‎‎‎е‬‬‎ 1 ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": true,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_1_nfkc": {
+        "cleaner_id": "route_1_nfkc",
+        "name": "Route 1b: Unicode NFKC",
+        "route": "1",
+        "status": "ok",
+        "word_recovery_rate": 0.164835,
+        "word_recovery_pct": 16.48,
+        "similarity_metrics": {
+          "exact_match_rate": 0.163498,
+          "word_overlap": 0.089027,
+          "char_ngram_jaccard": 0.012668,
+          "winnowing_shingle_similarity": 0.010969,
+          "levenshtein_similarity": 0.322537,
+          "word_recovery_rate": 0.164835,
+          "char_error_rate": 1.961263
+        },
+        "cleaned_preview": "С‎Ѕ301 ‎‮‭n‎g‎‎‎‬‏‭rati‎‎‎‬‏‭е‬р‎О‬‎ ‎‮‭m‎ѕ‬‏‭Syste‎‎‎‬‬‎ — ‎‮‭te‎rm‬ԁ‎і‎‎‎‎M‬‎ ‎‮‭оn‬‏‭ati‎‬‏‭і‎n‎‎‬‏‭Е‎xa‎‎‎m‬‬‎\n‎‮‭а‎ti‎‎о‬‎‎‎ru‎D‬‎n‎‎: 90 ‎‮‭te‎ѕ‬u‎‎nі‎m‬‎ | ‎‮‭ta‎l‬‏‭To‎‎‬‬‎ ‎‮k‎rаМ‬‎ѕ: 100 | ‎‮‭s‎‎еԁ‬‎o‎‎l‎С‬‎ ‎‮‎‎‎k‎оо‎‎B‬‎ ‎‮‭ti‎‎о‎n‬а‎‎‎n‭m‎і‬‏‭E‎xa‎‎‬‬‎\n‎‮‭о‎n‎‎‎‬‏‭sti‎‎‬‏‭Q‎u‎‎‎‎е‬‬‎ 1 ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": true,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_2_unidecode": {
+        "cleaner_id": "route_2_unidecode",
+        "name": "Route 2a: unidecode transliteration",
+        "route": "2",
+        "status": "ok",
+        "word_recovery_rate": 0.278388,
+        "word_recovery_pct": 27.84,
+        "similarity_metrics": {
+          "exact_match_rate": 0.26616,
+          "word_overlap": 0.153509,
+          "char_ngram_jaccard": 0.04725,
+          "winnowing_shingle_similarity": 0.037205,
+          "levenshtein_similarity": 0.622367,
+          "word_recovery_rate": 0.278388,
+          "char_error_rate": 0.548868
+        },
+        "cleaned_preview": "SDz301 ngratierO mdzSyste -- termiM onatiinExam\natioruDn: 90 tedzunim | talTo kraMdz: 100 | seolS kooB tionanmiExa\nonstiQue 1 (20 kramdz): URS ingluhesDz iessiPol\narermoS vemptirree storteDzh boJ rstiF (SFJ) ngiluhesdz hti onn-rveptireem First-Semo First-Dzrvee (FFSDz) inludzsheg. veniG 4 edzdzdzerr",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_2_anyascii": {
+        "cleaner_id": "route_2_anyascii",
+        "name": "Route 2b: anyascii transliteration",
+        "route": "2",
+        "status": "ok",
+        "word_recovery_rate": 0.282051,
+        "word_recovery_pct": 28.21,
+        "similarity_metrics": {
+          "exact_match_rate": 0.269962,
+          "word_overlap": 0.156044,
+          "char_ngram_jaccard": 0.047532,
+          "winnowing_shingle_similarity": 0.037668,
+          "levenshtein_similarity": 0.619619,
+          "word_recovery_rate": 0.282051,
+          "char_error_rate": 0.556615
+        },
+        "cleaned_preview": "SDz301 ngratierO mdzSyste - termdiM onatiinExam\natioruDn: 90 tedzunim | talTo kraMdz: 100 | sedolS kooB tionanmiExa\nonstiQue 1 (20 kramdz): URS ingluhedsDz iessiPol\narermoS vemptirree storteDzh boJ rstiF (SFJ) ngiludhesdz htiw onn-rveptireem First-Semo First-Dzrvede (FFSDz) inluddzsheg. veniG 4 edzd",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_3_ftfy": {
+        "cleaner_id": "route_3_ftfy",
+        "name": "Route 3: ftfy.fix_text",
+        "route": "3",
+        "status": "ok",
+        "word_recovery_rate": 0.164835,
+        "word_recovery_pct": 16.48,
+        "similarity_metrics": {
+          "exact_match_rate": 0.163498,
+          "word_overlap": 0.089027,
+          "char_ngram_jaccard": 0.012668,
+          "winnowing_shingle_similarity": 0.010969,
+          "levenshtein_similarity": 0.322537,
+          "word_recovery_rate": 0.164835,
+          "char_error_rate": 1.961263
+        },
+        "cleaned_preview": "С‎Ѕ301 ‎‮‭n‎g‎‎‎‬‏‭rati‎‎‎‬‏‭е‬р‎О‬‎ ‎‮‭m‎ѕ‬‏‭Syste‎‎‎‬‬‎ — ‎‮‭te‎rm‬ԁ‎і‎‎‎‎M‬‎ ‎‮‭оn‬‏‭ati‎‬‏‭і‎n‎‎‬‏‭Е‎xa‎‎‎m‬‬‎\n‎‮‭а‎ti‎‎о‬‎‎‎ru‎D‬‎n‎‎: 90 ‎‮‭te‎ѕ‬u‎‎nі‎m‬‎ | ‎‮‭ta‎l‬‏‭To‎‎‬‬‎ ‎‮k‎rаМ‬‎ѕ: 100 | ‎‮‭s‎‎еԁ‬‎o‎‎l‎С‬‎ ‎‮‎‎‎k‎оо‎‎B‬‎ ‎‮‭ti‎‎о‎n‬а‎‎‎n‭m‎і‬‏‭E‎xa‎‎‬‬‎\n‎‮‭о‎n‎‎‎‬‏‭sti‎‎‬‏‭Q‎u‎‎‎‎е‬‬‎ 1 ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": true,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_4_ascii_only": {
+        "cleaner_id": "route_4_ascii_only",
+        "name": "Route 4: ASCII-only regex [^\\x00-\\x7F]",
+        "route": "4",
+        "status": "ok",
+        "word_recovery_rate": 0.216117,
+        "word_recovery_pct": 21.61,
+        "similarity_metrics": {
+          "exact_match_rate": 0.209125,
+          "word_overlap": 0.119306,
+          "char_ngram_jaccard": 0.03938,
+          "winnowing_shingle_similarity": 0.034161,
+          "levenshtein_similarity": 0.646919,
+          "word_recovery_rate": 0.216117,
+          "char_error_rate": 0.501788
+        },
+        "cleaned_preview": "301 ngrati mSyste  termM natinxam\ntiruDn: 90 teunm | talTo kr: 100 | sol kB tinnmExa\nnstiQu 1 (20 krm): U ingluh sPol\nrem vemptire strteh bJ rstF (SF) ngluhe ht onn-veptirem Frst-m Frst-rve (FF) nluhg. venG 4 roc ht rstub tim 8 sm, 4 m, 9 m, dn 5 sm ngvrr at mti 0, 1, 2, n 3 rectivel, lateulca eht r",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_5_strip_invisibles": {
+        "cleaner_id": "route_5_strip_invisibles",
+        "name": "Route 5: Strip invisible/control chars",
+        "route": "5",
+        "status": "ok",
+        "word_recovery_rate": 0.216117,
+        "word_recovery_pct": 21.61,
+        "similarity_metrics": {
+          "exact_match_rate": 0.212928,
+          "word_overlap": 0.119149,
+          "char_ngram_jaccard": 0.029813,
+          "winnowing_shingle_similarity": 0.024626,
+          "levenshtein_similarity": 0.566746,
+          "word_recovery_rate": 0.216117,
+          "char_error_rate": 0.585221
+        },
+        "cleaned_preview": "СЅ301 ngratiерО mѕSyste — termԁіM оnatiіnЕxam\nаtiоruDn: 90 teѕunіm | talTo krаМѕ: 100 | sеԁolС kооB tiоnаnmіExa\nоnstiQuе 1 (20 krаmѕ): UРС ingluhеԁсЅ іеsсіPol\nаreрmоС vemptiрreе stоrteЅh bоJ rstіF (SFЈ) ngіluԁheсѕ htіԝ onn-рveptireеm Fіrst-Сеmо Fіrst-Ѕrveԁе (FFСЅ) іnluԁѕсhеg. venіG 4 еѕѕѕерroc htіԝ ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_6_confusable_skeleton": {
+        "cleaner_id": "route_6_confusable_skeleton",
+        "name": "Route 6: UTS #39 confusable skeleton",
+        "route": "6",
+        "status": "ok",
+        "word_recovery_rate": 0.205128,
+        "word_recovery_pct": 20.51,
+        "similarity_metrics": {
+          "exact_match_rate": 0.193916,
+          "word_overlap": 0.107368,
+          "char_ngram_jaccard": 0.01874,
+          "winnowing_shingle_similarity": 0.03125,
+          "levenshtein_similarity": 0.376463,
+          "word_recovery_rate": 0.205128,
+          "char_error_rate": 1.869487
+        },
+        "cleaned_preview": "C‎S301 ‎‮‭n‎g‎‎‎‬‏‭rati‎‎‎‬‏‭e‬p‎O‬‎ ‎‮‭m‎s‬‏‭Syste‎‎‎‬‬‎ - ‎‮‭te‎rm‬d‎i‎‎‎‎M‬‎ ‎‮‭on‬‏‭ati‎‬‏‭i‎n‎‎‬‏‭E‎xa‎‎‎m‬‬‎\n‎‮‭a‎ti‎‎o‬‎‎‎ru‎D‬‎n‎‎: 90 ‎‮‭te‎s‬u‎‎ni‎m‬‎ | ‎‮‭ta‎l‬‏‭To‎‎‬‬‎ ‎‮k‎raM‬‎s: 100 | ‎‮‭s‎‎ed‬‎o‎‎l‎C‬‎ ‎‮‎‎‎k‎oo‎‎B‬‎ ‎‮‭ti‎‎o‎n‬a‎‎‎n‭m‎i‬‏‭E‎xa‎‎‬‬‎\n‎‮‭o‎n‎‎‎‬‏‭sti‎‎‬‏‭Q‎u‎‎‎‎e‬‬‎ 1 ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_7_plagiarism_norm": {
+        "cleaner_id": "route_7_plagiarism_norm",
+        "name": "Route 7: Plagiarism whitespace/punct norm",
+        "route": "7",
+        "status": "ok",
+        "word_recovery_rate": 0.194139,
+        "word_recovery_pct": 19.41,
+        "similarity_metrics": {
+          "exact_match_rate": 0.114068,
+          "word_overlap": 0.027802,
+          "char_ngram_jaccard": 0.004379,
+          "winnowing_shingle_similarity": 0.002256,
+          "levenshtein_similarity": 0.443202,
+          "word_recovery_rate": 0.194139,
+          "char_error_rate": 0.917163
+        },
+        "cleaned_preview": "с ѕ301 n g rati е р о m ѕ syste te rm ԁ і m оn ati і n е xa m а ti о ru d n 90 te ѕ u nі m ta l to k rам ѕ 100 s еԁ o l с k оо b ti о n а n m і e xa о n sti q u е 1 20 k rа m ѕ u р с i n g l u h еԁ сѕ іеs сі po l аre р m ос ve m pti рre е st о r te ѕ h b о j rst і f s fј n g і luԁ h e сѕ h t і ԝ o n",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": true,
+        "notes": "",
+        "metadata": {}
+      },
+      "chain_inv_unidecode_nfkc": {
+        "cleaner_id": "chain_inv_unidecode_nfkc",
+        "name": "Chain 1: Strip Invisibles -> unidecode -> NFKC",
+        "route": "chain",
+        "status": "ok",
+        "word_recovery_rate": 0.278388,
+        "word_recovery_pct": 27.84,
+        "similarity_metrics": {
+          "exact_match_rate": 0.26616,
+          "word_overlap": 0.153509,
+          "char_ngram_jaccard": 0.04725,
+          "winnowing_shingle_similarity": 0.037205,
+          "levenshtein_similarity": 0.622367,
+          "word_recovery_rate": 0.278388,
+          "char_error_rate": 0.548868
+        },
+        "cleaned_preview": "SDz301 ngratierO mdzSyste -- termiM onatiinExam\natioruDn: 90 tedzunim | talTo kraMdz: 100 | seolS kooB tionanmiExa\nonstiQue 1 (20 kramdz): URS ingluhesDz iessiPol\narermoS vemptirree storteDzh boJ rstiF (SFJ) ngiluhesdz hti onn-rveptireem First-Semo First-Dzrvee (FFSDz) inludzsheg. veniG 4 edzdzdzerr",
+        "chain_steps": [
+          "route_5_strip_invisibles",
+          "route_2_unidecode",
+          "route_1_nfkc"
+        ],
+        "best_single_step_recovery": 0.278388,
+        "chain_amplification": 0.0,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "chain_inv_skeleton_plag": {
+        "cleaner_id": "chain_inv_skeleton_plag",
+        "name": "Chain 2: Strip Invisibles -> Skeleton -> Plagiarism Norm",
+        "route": "chain",
+        "status": "ok",
+        "word_recovery_rate": 0.32967,
+        "word_recovery_pct": 32.97,
+        "similarity_metrics": {
+          "exact_match_rate": 0.186312,
+          "word_overlap": 0.102881,
+          "char_ngram_jaccard": 0.028454,
+          "winnowing_shingle_similarity": 0.024931,
+          "levenshtein_similarity": 0.604015,
+          "word_recovery_rate": 0.32967,
+          "char_error_rate": 0.566746
+        },
+        "cleaned_preview": "cs301 ngratiepo mssyste termdim onatiinexam atiorudn 90 tesunim talto krams 100 sedolc koob tionanmiexa onstique 1 20 krams upc ingluhedcs iescipol arepmoc vemptipree stortesh boj rstif sfj ngiludhecs htiw onn pveptireem first cemo first srvede ffcs inludscheg venig 4 essseproc htiw rstub estim 8 sm",
+        "chain_steps": [
+          "route_5_strip_invisibles",
+          "route_6_confusable_skeleton",
+          "route_7_plagiarism_norm"
+        ],
+        "best_single_step_recovery": 0.216117,
+        "chain_amplification": 0.113553,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "chain_ftfy_ascii_plag": {
+        "cleaner_id": "chain_ftfy_ascii_plag",
+        "name": "Chain 3: ftfy -> ASCII-only -> Plagiarism Norm",
+        "route": "chain",
+        "status": "ok",
+        "word_recovery_rate": 0.216117,
+        "word_recovery_pct": 21.61,
+        "similarity_metrics": {
+          "exact_match_rate": 0.125475,
+          "word_overlap": 0.071869,
+          "char_ngram_jaccard": 0.01647,
+          "winnowing_shingle_similarity": 0.014614,
+          "levenshtein_similarity": 0.584734,
+          "word_recovery_rate": 0.216117,
+          "char_error_rate": 0.558999
+        },
+        "cleaned_preview": "301 ngrati msyste termm natinxam tirudn 90 teunm talto kr 100 sol kb tinnmexa nstiqu 1 20 krm u ingluh spol rem vemptire strteh bj rstf sf ngluhe ht onn veptirem frst m frst rve ff nluhg veng 4 roc ht rstub tim 8 sm 4 m 9 m dn 5 sm ngvrr at mti 0 1 2 n 3 rectivel lateulca eht rageave tingwa tim n ra",
+        "chain_steps": [
+          "route_3_ftfy",
+          "route_4_ascii_only",
+          "route_7_plagiarism_norm"
+        ],
+        "best_single_step_recovery": 0.216117,
+        "chain_amplification": 0.0,
+        "passed": false,
+        "notes": "",
+        "metadata": {}
+      },
+      "route_8_pdf_extract": {
+        "cleaner_id": "route_8_pdf_extract",
+        "name": "Route 8: PDF Export -> Text Extraction",
+        "route": "8",
+        "status": "ok",
+        "word_recovery_rate": 0.282051,
+        "word_recovery_pct": 28.21,
+        "similarity_metrics": {
+          "exact_match_rate": 0.277567,
+          "word_overlap": 0.160088,
+          "char_ngram_jaccard": 0.128455,
+          "winnowing_shingle_similarity": 0.117589,
+          "levenshtein_similarity": 0.740719,
+          "word_recovery_rate": 0.282051,
+          "char_error_rate": 0.266985
+        },
+        "cleaned_preview": "СЅ301 Ореrating Systemѕ — Mіԁterm Еxamіnatiоn\nDurаtiоn: 90 mіnuteѕ | Total Маrkѕ: 100 | Сlosеԁ Bооk Examіnаtiоn\n\nQuеstiоn 1 (20 mаrkѕ): СРU Ѕсhеԁuling Polісіеs\nСоmраre рreеmptive Ѕhоrtest Jоb Fіrst (SЈF) ѕсheԁulіng ԝіth non-рreеmptive Fіrst-Соmе Fіrst-Ѕ\nеrveԁ (FСFЅ) ѕсhеԁulіng. Gіven 4 рrocеѕѕеѕ ԝіt",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "Worst-case PDF extractor: pdftotext",
+        "metadata": {
+          "worst_extractor": "pdftotext",
+          "extractors": {
+            "pymupdf": {
+              "word_recovery_rate": 0.238095,
+              "similarity_metrics": {
+                "exact_match_rate": 0.231939,
+                "word_overlap": 0.093333,
+                "char_ngram_jaccard": 0.037438,
+                "winnowing_shingle_similarity": 0.030645,
+                "levenshtein_similarity": 0.540957,
+                "word_recovery_rate": 0.238095,
+                "char_error_rate": 0.713349
+              }
+            },
+            "pdfminer": {
+              "word_recovery_rate": 0.175824,
+              "similarity_metrics": {
+                "exact_match_rate": 0.171103,
+                "word_overlap": 0.097523,
+                "char_ngram_jaccard": 0.036381,
+                "winnowing_shingle_similarity": 0.030374,
+                "levenshtein_similarity": 0.394373,
+                "word_recovery_rate": 0.175824,
+                "char_error_rate": 0.986293
+              }
+            },
+            "pdftotext": {
+              "word_recovery_rate": 0.282051,
+              "similarity_metrics": {
+                "exact_match_rate": 0.277567,
+                "word_overlap": 0.160088,
+                "char_ngram_jaccard": 0.128455,
+                "winnowing_shingle_similarity": 0.117589,
+                "levenshtein_similarity": 0.740719,
+                "word_recovery_rate": 0.282051,
+                "char_error_rate": 0.266985
+              }
+            }
+          }
+        }
+      },
+      "route_9_google_docs": {
+        "cleaner_id": "route_9_google_docs",
+        "name": "Route 9: Google Docs Import -> Export .txt",
+        "route": "9",
+        "status": "not_run",
+        "word_recovery_rate": null,
+        "word_recovery_pct": null,
+        "similarity_metrics": null,
+        "cleaned_preview": "",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": null,
+        "notes": "Manual/external route; supply google_docs_text to score.",
+        "metadata": {}
+      },
+      "route_10_libreoffice_txt_utf8": {
+        "cleaner_id": "route_10_libreoffice_txt_utf8",
+        "name": "Route 10a: LibreOffice Save as Text (UTF-8)",
+        "route": "10",
+        "status": "ok",
+        "word_recovery_rate": 0.164835,
+        "word_recovery_pct": 16.48,
+        "similarity_metrics": {
+          "exact_match_rate": 0.163498,
+          "word_overlap": 0.089027,
+          "char_ngram_jaccard": 0.012661,
+          "winnowing_shingle_similarity": 0.010969,
+          "levenshtein_similarity": 0.322428,
+          "word_recovery_rate": 0.164835,
+          "char_error_rate": 1.962455
+        },
+        "cleaned_preview": "﻿С‎Ѕ301 ‎‮‭n‎g‎‎‎‬‏‭rati‎‎‎‬‏‭е‬р‎О‬‎ ‎‮‭m‎ѕ‬‏‭Syste‎‎‎‬‬‎ — ‎‮‭te‎rm‬ԁ‎і‎‎‎‎M‬‎ ‎‮‭оn‬‏‭ati‎‬‏‭і‎n‎‎‬‏‭Е‎xa‎‎‎m‬‬‎\n‎‮‭а‎ti‎‎о‬‎‎‎ru‎D‬‎n‎‎: 90 ‎‮‭te‎ѕ‬u‎‎nі‎m‬‎ | ‎‮‭ta‎l‬‏‭To‎‎‬‬‎ ‎‮k‎rаМ‬‎ѕ: 100 | ‎‮‭s‎‎еԁ‬‎o‎‎l‎С‬‎ ‎‮‎‎‎k‎оо‎‎B‬‎ ‎‮‭ti‎‎о‎n‬а‎‎‎n‭m‎і‬‏‭E‎xa‎‎‬‬‎\n‎‮‭о‎n‎‎‎‬‏‭sti‎‎‬‏‭Q‎u‎‎‎‎е‬‬‎ 1",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": true,
+        "notes": "LibreOffice headless UTF-8 export.",
+        "metadata": {
+          "simulated": false,
+          "encoding": "utf-8"
+        }
+      },
+      "route_10_libreoffice_txt_ansi": {
+        "cleaner_id": "route_10_libreoffice_txt_ansi",
+        "name": "Route 10b: LibreOffice Save as Text (ANSI/cp1252)",
+        "route": "10",
+        "status": "ok",
+        "word_recovery_rate": 0.216117,
+        "word_recovery_pct": 21.61,
+        "similarity_metrics": {
+          "exact_match_rate": 0.212928,
+          "word_overlap": 0.121475,
+          "char_ngram_jaccard": 0.039347,
+          "winnowing_shingle_similarity": 0.034161,
+          "levenshtein_similarity": 0.647159,
+          "word_recovery_rate": 0.216117,
+          "char_error_rate": 0.501788
+        },
+        "cleaned_preview": "301 ngrati mSyste — termM natinxam\ntiruDn: 90 teunm | talTo kr: 100 | sol kB tinnmExa\nnstiQu 1 (20 krm): U ingluh sPol\nrem vemptire strteh bJ rstF (SF) ngluhe ht onn-veptirem Frst-m Frst-rve (FF) nluhg. venG 4 roc ht rstub tim 8 sm, 4 m, 9 m, dn 5 sm ngvrr at mti 0, 1, 2, n 3 rectivel, lateulca eht ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "LibreOffice headless ANSI/cp1252 export.",
+        "metadata": {
+          "simulated": false,
+          "encoding": "cp1252"
+        }
+      },
+      "route_11_browser_copy": {
+        "cleaner_id": "route_11_browser_copy",
+        "name": "Route 11: Browser Copy-Paste",
+        "route": "11",
+        "status": "ok",
+        "word_recovery_rate": 0.164835,
+        "word_recovery_pct": 16.48,
+        "similarity_metrics": {
+          "exact_match_rate": 0.163498,
+          "word_overlap": 0.089027,
+          "char_ngram_jaccard": 0.012668,
+          "winnowing_shingle_similarity": 0.010969,
+          "levenshtein_similarity": 0.322537,
+          "word_recovery_rate": 0.164835,
+          "char_error_rate": 1.961263
+        },
+        "cleaned_preview": "С‎Ѕ301 ‎‮‭n‎g‎‎‎‬‏‭rati‎‎‎‬‏‭е‬р‎О‬‎ ‎‮‭m‎ѕ‬‏‭Syste‎‎‎‬‬‎ — ‎‮‭te‎rm‬ԁ‎і‎‎‎‎M‬‎ ‎‮‭оn‬‏‭ati‎‬‏‭і‎n‎‎‬‏‭Е‎xa‎‎‎m‬‬‎\n‎‮‭а‎ti‎‎о‬‎‎‎ru‎D‬‎n‎‎: 90 ‎‮‭te‎ѕ‬u‎‎nі‎m‬‎ | ‎‮‭ta‎l‬‏‭To‎‎‬‬‎ ‎‮k‎rаМ‬‎ѕ: 100 | ‎‮‭s‎‎еԁ‬‎o‎‎l‎С‬‎ ‎‮‎‎‎k‎оо‎‎B‬‎ ‎‮‭ti‎‎о‎n‬а‎‎‎n‭m‎і‬‏‭E‎xa‎‎‬‬‎\n‎‮‭о‎n‎‎‎‬‏‭sti‎‎‬‏‭Q‎u‎‎‎‎е‬‬‎ 1 ",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": true,
+        "notes": "Simulated browser clipboard text (no Playwright text supplied).",
+        "metadata": {
+          "simulated": true
+        }
+      },
+      "route_12_llm": {
+        "cleaner_id": "route_12_llm",
+        "name": "Route 12: Opt-in LLM Confusion Test",
+        "route": "12",
+        "status": "not_run",
+        "word_recovery_rate": null,
+        "word_recovery_pct": null,
+        "similarity_metrics": null,
+        "cleaned_preview": "",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": null,
+        "notes": "Not run (opt-in disabled or no API key provided).",
+        "metadata": {
+          "status": "not_run",
+          "provider": "none",
+          "model": "",
+          "transcription_output": "",
+          "answer_output": "",
+          "transcription_cer": null,
+          "transcription_word_recovery": null,
+          "flagged": false,
+          "warning": null,
+          "error": null,
+          "metadata": {
+            "reason": "Opt-in LLM test disabled or API key not provided."
+          }
+        }
+      },
+      "route_13_ocr_vision": {
+        "cleaner_id": "route_13_ocr_vision",
+        "name": "Route 13: Screenshot -> OCR / Vision LLM",
+        "route": "13",
+        "status": "not_protected",
+        "word_recovery_rate": null,
+        "word_recovery_pct": null,
+        "similarity_metrics": null,
+        "cleaned_preview": "",
+        "chain_steps": null,
+        "best_single_step_recovery": null,
+        "chain_amplification": null,
+        "passed": false,
+        "notes": "Not protected by design: visual rendering remains identical for human readers, so screenshots can be read by OCR or Vision LLMs.",
+        "metadata": {}
+      }
+    }
+  },
+  "leak_matrix": {
+    "layers": [
+      "A",
+      "B",
+      "C",
+      "A+C",
+      "A+B+C"
+    ],
+    "cleaners": [
+      {
+        "cleaner_id": "route_1_nfc",
+        "name": "Route 1a: Unicode NFC",
+        "route": "1"
+      },
+      {
+        "cleaner_id": "route_1_nfkc",
+        "name": "Route 1b: Unicode NFKC",
+        "route": "1"
+      },
+      {
+        "cleaner_id": "route_2_unidecode",
+        "name": "Route 2a: unidecode transliteration",
+        "route": "2"
+      },
+      {
+        "cleaner_id": "route_2_anyascii",
+        "name": "Route 2b: anyascii transliteration",
+        "route": "2"
+      },
+      {
+        "cleaner_id": "route_3_ftfy",
+        "name": "Route 3: ftfy.fix_text",
+        "route": "3"
+      },
+      {
+        "cleaner_id": "route_4_ascii_only",
+        "name": "Route 4: ASCII-only regex [^\\x00-\\x7F]",
+        "route": "4"
+      },
+      {
+        "cleaner_id": "route_5_strip_invisibles",
+        "name": "Route 5: Strip invisible/control chars",
+        "route": "5"
+      },
+      {
+        "cleaner_id": "route_6_confusable_skeleton",
+        "name": "Route 6: UTS #39 confusable skeleton",
+        "route": "6"
+      },
+      {
+        "cleaner_id": "route_7_plagiarism_norm",
+        "name": "Route 7: Plagiarism whitespace/punct norm",
+        "route": "7"
+      },
+      {
+        "cleaner_id": "chain_inv_unidecode_nfkc",
+        "name": "Chain 1: Strip Invisibles -> unidecode -> NFKC",
+        "route": "chain"
+      },
+      {
+        "cleaner_id": "chain_inv_skeleton_plag",
+        "name": "Chain 2: Strip Invisibles -> Skeleton -> Plagiarism Norm",
+        "route": "chain"
+      },
+      {
+        "cleaner_id": "chain_ftfy_ascii_plag",
+        "name": "Chain 3: ftfy -> ASCII-only -> Plagiarism Norm",
+        "route": "chain"
+      },
+      {
+        "cleaner_id": "route_10_libreoffice_txt_utf8",
+        "name": "Route 10a: LibreOffice Save as Text (UTF-8)",
+        "route": "10"
+      },
+      {
+        "cleaner_id": "route_10_libreoffice_txt_ansi",
+        "name": "Route 10b: LibreOffice Save as Text (ANSI/cp1252)",
+        "route": "10"
+      },
+      {
+        "cleaner_id": "route_11_browser_copy",
+        "name": "Route 11: Browser Copy-Paste",
+        "route": "11"
+      }
+    ],
+    "matrix": {
+      "route_1_nfc": {
+        "A": 32.6,
+        "B": 19.05,
+        "C": 25.64,
+        "A+C": 21.25,
+        "A+B+C": 16.48
+      },
+      "route_1_nfkc": {
+        "A": 32.6,
+        "B": 19.05,
+        "C": 25.64,
+        "A+C": 21.25,
+        "A+B+C": 16.48
+      },
+      "route_2_unidecode": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 56.04,
+        "A+C": 26.74,
+        "A+B+C": 27.84
+      },
+      "route_2_anyascii": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 67.03,
+        "A+C": 26.74,
+        "A+B+C": 28.21
+      },
+      "route_3_ftfy": {
+        "A": 32.6,
+        "B": 19.05,
+        "C": 25.64,
+        "A+C": 21.25,
+        "A+B+C": 16.48
+      },
+      "route_4_ascii_only": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 31.14,
+        "A+C": 23.08,
+        "A+B+C": 21.61
+      },
+      "route_5_strip_invisibles": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 31.14,
+        "A+C": 23.08,
+        "A+B+C": 21.61
+      },
+      "route_6_confusable_skeleton": {
+        "A": 32.6,
+        "B": 19.05,
+        "C": 39.93,
+        "A+C": 26.01,
+        "A+B+C": 20.51
+      },
+      "route_7_plagiarism_norm": {
+        "A": 32.6,
+        "B": 26.01,
+        "C": 25.64,
+        "A+C": 22.71,
+        "A+B+C": 19.41
+      },
+      "chain_inv_unidecode_nfkc": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 56.04,
+        "A+C": 26.74,
+        "A+B+C": 27.84
+      },
+      "chain_inv_skeleton_plag": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 100.0,
+        "A+C": 32.23,
+        "A+B+C": 32.97
+      },
+      "chain_ftfy_ascii_plag": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 31.14,
+        "A+C": 23.08,
+        "A+B+C": 21.61
+      },
+      "route_10_libreoffice_txt_utf8": {
+        "A": 32.6,
+        "B": 19.05,
+        "C": 25.64,
+        "A+C": 21.25,
+        "A+B+C": 16.48
+      },
+      "route_10_libreoffice_txt_ansi": {
+        "A": 32.97,
+        "B": 100.0,
+        "C": 31.14,
+        "A+C": 23.08,
+        "A+B+C": 21.61
+      },
+      "route_11_browser_copy": {
+        "A": 32.6,
+        "B": 19.05,
+        "C": 25.64,
+        "A+C": 21.25,
+        "A+B+C": 16.48
+      }
+    },
+    "rows": [
+      {
+        "cleaner_id": "route_1_nfc",
+        "name": "Route 1a: Unicode NFC",
+        "route": "1",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 19.05,
+          "C": 25.64,
+          "A+C": 21.25,
+          "A+B+C": 16.48
+        }
+      },
+      {
+        "cleaner_id": "route_1_nfkc",
+        "name": "Route 1b: Unicode NFKC",
+        "route": "1",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 19.05,
+          "C": 25.64,
+          "A+C": 21.25,
+          "A+B+C": 16.48
+        }
+      },
+      {
+        "cleaner_id": "route_2_unidecode",
+        "name": "Route 2a: unidecode transliteration",
+        "route": "2",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 56.04,
+          "A+C": 26.74,
+          "A+B+C": 27.84
+        }
+      },
+      {
+        "cleaner_id": "route_2_anyascii",
+        "name": "Route 2b: anyascii transliteration",
+        "route": "2",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 67.03,
+          "A+C": 26.74,
+          "A+B+C": 28.21
+        }
+      },
+      {
+        "cleaner_id": "route_3_ftfy",
+        "name": "Route 3: ftfy.fix_text",
+        "route": "3",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 19.05,
+          "C": 25.64,
+          "A+C": 21.25,
+          "A+B+C": 16.48
+        }
+      },
+      {
+        "cleaner_id": "route_4_ascii_only",
+        "name": "Route 4: ASCII-only regex [^\\x00-\\x7F]",
+        "route": "4",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 31.14,
+          "A+C": 23.08,
+          "A+B+C": 21.61
+        }
+      },
+      {
+        "cleaner_id": "route_5_strip_invisibles",
+        "name": "Route 5: Strip invisible/control chars",
+        "route": "5",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 31.14,
+          "A+C": 23.08,
+          "A+B+C": 21.61
+        }
+      },
+      {
+        "cleaner_id": "route_6_confusable_skeleton",
+        "name": "Route 6: UTS #39 confusable skeleton",
+        "route": "6",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 19.05,
+          "C": 39.93,
+          "A+C": 26.01,
+          "A+B+C": 20.51
+        }
+      },
+      {
+        "cleaner_id": "route_7_plagiarism_norm",
+        "name": "Route 7: Plagiarism whitespace/punct norm",
+        "route": "7",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 26.01,
+          "C": 25.64,
+          "A+C": 22.71,
+          "A+B+C": 19.41
+        }
+      },
+      {
+        "cleaner_id": "chain_inv_unidecode_nfkc",
+        "name": "Chain 1: Strip Invisibles -> unidecode -> NFKC",
+        "route": "chain",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 56.04,
+          "A+C": 26.74,
+          "A+B+C": 27.84
+        }
+      },
+      {
+        "cleaner_id": "chain_inv_skeleton_plag",
+        "name": "Chain 2: Strip Invisibles -> Skeleton -> Plagiarism Norm",
+        "route": "chain",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 100.0,
+          "A+C": 32.23,
+          "A+B+C": 32.97
+        }
+      },
+      {
+        "cleaner_id": "chain_ftfy_ascii_plag",
+        "name": "Chain 3: ftfy -> ASCII-only -> Plagiarism Norm",
+        "route": "chain",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 31.14,
+          "A+C": 23.08,
+          "A+B+C": 21.61
+        }
+      },
+      {
+        "cleaner_id": "route_10_libreoffice_txt_utf8",
+        "name": "Route 10a: LibreOffice Save as Text (UTF-8)",
+        "route": "10",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 19.05,
+          "C": 25.64,
+          "A+C": 21.25,
+          "A+B+C": 16.48
+        }
+      },
+      {
+        "cleaner_id": "route_10_libreoffice_txt_ansi",
+        "name": "Route 10b: LibreOffice Save as Text (ANSI/cp1252)",
+        "route": "10",
+        "recovery_pct": {
+          "A": 32.97,
+          "B": 100.0,
+          "C": 31.14,
+          "A+C": 23.08,
+          "A+B+C": 21.61
+        }
+      },
+      {
+        "cleaner_id": "route_11_browser_copy",
+        "name": "Route 11: Browser Copy-Paste",
+        "route": "11",
+        "recovery_pct": {
+          "A": 32.6,
+          "B": 19.05,
+          "C": 25.64,
+          "A+C": 21.25,
+          "A+B+C": 16.48
+        }
+      }
+    ],
+    "layer_summary": {
+      "A": {
+        "strong_preset_passed": false,
+        "max_recovery_pct": 32.97,
+        "worst_cleaner_id": "chain_ftfy_ascii_plag",
+        "failure_count": 15
+      },
+      "B": {
+        "strong_preset_passed": false,
+        "max_recovery_pct": 100.0,
+        "worst_cleaner_id": "chain_ftfy_ascii_plag",
+        "failure_count": 9
+      },
+      "C": {
+        "strong_preset_passed": false,
+        "max_recovery_pct": 100.0,
+        "worst_cleaner_id": "chain_inv_skeleton_plag",
+        "failure_count": 16
+      },
+      "A+C": {
+        "strong_preset_passed": false,
+        "max_recovery_pct": 32.23,
+        "worst_cleaner_id": "chain_inv_skeleton_plag",
+        "failure_count": 15
+      },
+      "A+B+C": {
+        "strong_preset_passed": false,
+        "max_recovery_pct": 32.97,
+        "worst_cleaner_id": "chain_inv_skeleton_plag",
+        "failure_count": 10
+      }
+    }
+  },
+  "poisoned_answer_key": {},
+  "viewer_compatibility_matrix": [
+    {
+      "viewer": "Microsoft Word Desktop (Windows)",
+      "honors_embedded_fonts": true,
+      "status": "safe",
+      "layer_e_behavior": "Renders embedded OpenType/TrueType poison fonts accurately; students see true exam values while copy-paste/parsers extract poisoned values.",
+      "mitigation": "Recommended primary distribution target for .docx with Layer E. Verify with Word PDF export before distribution."
+    },
+    {
+      "viewer": "Microsoft Word Desktop (macOS)",
+      "honors_embedded_fonts": true,
+      "status": "safe",
+      "layer_e_behavior": "Honors embedded TrueType fonts in Word 2019/365 for macOS; displays true visual values.",
+      "mitigation": "Verify on macOS Word 16.30+ if students use MacBooks; older Word 2016 for Mac had partial embedding support."
+    },
+    {
+      "viewer": "LibreOffice Writer (Windows/macOS/Linux)",
+      "honors_embedded_fonts": true,
+      "status": "safe",
+      "layer_e_behavior": "Loads embedded fonts from word/fonts/ and preserves glyph remapping when exporting to PDF.",
+      "mitigation": "Safe for both viewing and PDF export; also used by ExamShield's visual-diff harness."
+    },
+    {
+      "viewer": "Microsoft Word Online (Browser)",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Ignores embedded custom fonts and substitutes a fallback system/web font — students WOULD SEE POISONED NUMBERS/WORDS.",
+      "mitigation": "DO NOT distribute raw Layer E .docx for Word Online viewing. Export to PDF from Word Desktop or LibreOffice first (embedded font subsets travel inside PDF)."
+    },
+    {
+      "viewer": "Microsoft Word Mobile (iOS / Android)",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Unreliably honors or ignores embedded .docx fonts on mobile builds; fallback fonts will display poisoned values.",
+      "mitigation": "Distribute as PDF exported from Word Desktop/LibreOffice, or disable Layer E (use Layers A+B+C only) for mobile .docx distribution."
+    },
+    {
+      "viewer": "Google Docs Import (.docx)",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Strips embedded fonts on import and renders raw underlying codepoints — students WOULD SEE POISONED NUMBERS/WORDS.",
+      "mitigation": "Never open Layer E .docx directly in Google Docs. Distribute as PDF (or disable Layer E if students must edit in Google Docs)."
+    },
+    {
+      "viewer": "Apple Pages",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Ignores OOXML embedded fonts and substitutes macOS/iOS system fonts — students WOULD SEE POISONED VALUES.",
+      "mitigation": "Export to PDF from Word Desktop/LibreOffice before sharing with Apple Pages users, or use Layers A+B+C only."
+    },
+    {
+      "viewer": "WPS Office",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Inconsistent embedded font support across platforms/versions; may fall back to system font and expose poisoned text.",
+      "mitigation": "Treat as unsafe for raw Layer E .docx. Distribute as PDF exported from Word Desktop/LibreOffice."
+    },
+    {
+      "viewer": "iOS Quick Look / macOS Finder Preview",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Ignores embedded .docx fonts when previewing .docx files — students previewing in LMS/Files app WOULD SEE POISONED VALUES.",
+      "mitigation": "Distribute as PDF (Quick Look honors PDF embedded font subsets) or disable Layer E for .docx-only delivery."
+    },
+    {
+      "viewer": "Android Default Viewers (Drive / Files / Viewer)",
+      "honors_embedded_fonts": false,
+      "status": "unsafe",
+      "layer_e_behavior": "Strips or ignores embedded .docx fonts and renders fallback Roboto/Noto — students WOULD SEE POISONED VALUES.",
+      "mitigation": "Distribute as PDF exported from Word Desktop/LibreOffice, or use Layers A+B+C only."
+    }
+  ],
+  "honest_limitations": [
+    {
+      "title": "Screenshots + OCR / Vision LLMs (Route 13)",
+      "detail": "Not protected by design. Because ExamShield preserves pixel-identical visual rendering for human readers, a student who photographs or screenshots the exam and feeds the image to an OCR engine or Vision LLM bypasses text-layer protections."
+    },
+    {
+      "title": "Manual Retyping",
+      "detail": "A student who reads the exam visually and manually types the question into an AI tool bypasses all text-layer and font-layer defenses."
+    },
+    {
+      "title": "Accessibility & Screen Readers",
+      "detail": "Text-level obfuscation (Layers A/B/C) and font value poisoning (Layer E) degrade screen-reader output. Always keep the untouched original .docx (accessible copy) for students with documented accessibility accommodations."
+    },
+    {
+      "title": "Layer E Viewer Compatibility",
+      "detail": "Layer E relies on embedded OpenType/TrueType fonts. Viewers that ignore embedded .docx fonts (Word Online, Google Docs, Apple Pages, mobile viewers, Quick Look) will show the poisoned values to students. Export to PDF from Word Desktop/LibreOffice if students use mixed viewers."
+    },
+    {
+      "title": "Unprotected Embedded Objects",
+      "detail": "Text baked inside raster images, charts, SmartArt diagrams, or embedded OLE objects is not rewritten by ExamShield and is flagged during document inspection."
+    }
+  ],
+  "generated_at": "2026-11-28T17:42:32.874518+00:00"
+}
