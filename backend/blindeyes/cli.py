@@ -88,7 +88,7 @@ def encode(
     preset: str = typer.Option(
         "balanced",
         "--preset",
-        help="Preset: light, balanced, maximum, search_proof, visual_exact, visual_exact_targeted, pdf_variant.",
+        help="Preset: blind_eagle, blind_eagle_targeted, light, balanced, maximum, search_proof, visual_exact, visual_exact_targeted, pdf_variant.",
     ),
     seed: Optional[int] = typer.Option(None, "--seed", help="Deterministic RNG seed."),
     key: Optional[Path] = typer.Option(None, "--key", help="Optional path to write reversible .key.json."),

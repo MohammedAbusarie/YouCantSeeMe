@@ -32,6 +32,11 @@ unchanged; copy/paste and extraction return the stored stream.
 **Layer E** — substitution inside one embedded face: **E1** digits, **E2** whole-word swaps through
 compiled `GSUB` ligatures, **E3** a seeded cipher restricted to explicitly marked words.
 
+**Blind Eagle profile** (`blind_eagle`, `blind_eagle_targeted`) — the native-typeface study
+profile: a variant face is built from the document's own font, substitution stays inside ASCII, and
+no Unicode-plane technique is used. The `_targeted` variant applies it only to regions taken from a
+highlighted PDF report, with `scope.target_expand_chars` of margin around each region.
+
 **Preset** — a named configuration of the layers and their intensities (`light`, `balanced`,
 `maximum`, `search_proof`, `visual_exact`, `visual_exact_targeted`, `pdf_variant`, `custom`).
 

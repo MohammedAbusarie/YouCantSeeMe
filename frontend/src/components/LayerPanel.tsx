@@ -25,6 +25,18 @@ const PRESET_CARDS: {
   desc: string;
 }[] = [
   {
+    id: 'blind_eagle',
+    label: 'Blind Eagle',
+    badge: 'Native font',
+    desc: 'Keeps the manuscript in its own typeface and carries a seeded character stream in an embedded clone of it. No Unicode tricks, fully reversible. Outputs *_blind_eagle.docx.',
+  },
+  {
+    id: 'blind_eagle_targeted',
+    label: 'Blind Eagle (Targeted)',
+    badge: 'Targeted',
+    desc: 'Blind Eagle applied only to the regions of a highlighted PDF report, with a 250-character safety margin around each. Outputs *_blind_eagle_targeted.docx.',
+  },
+  {
     id: 'light',
     label: 'Light',
     desc: 'Subtle Bidi + token bloat + homoglyphs. Minimal file expansion.',
@@ -55,7 +67,7 @@ const PRESET_CARDS: {
     id: 'visual_exact_targeted',
     label: 'Visual-Exact (Targeted PDF)',
     badge: 'Targeted',
-    desc: 'Strict Visual-Exact applied ONLY to highlighted paragraphs from your the external detector/mirrored PDF. Outputs *_visual_exact_targeted.docx.',
+    desc: 'Strict Visual-Exact applied ONLY to highlighted paragraphs from a highlighted PDF report. Outputs *_visual_exact_targeted.docx.',
   },
   {
     id: 'pdf_variant',

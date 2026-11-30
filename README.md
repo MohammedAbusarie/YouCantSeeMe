@@ -51,6 +51,7 @@ Blind Eyes makes those differences **visible and reproducible**:
 | Layer B — default-ignorable / variation-selector padding | `layers/layer_b.py` |
 | Layer C — glyph-equivalence variants verified against the font's own `cmap`/`glyf`/`hmtx` | `layers/layer_c.py`, `fonts/inspector.py` |
 | Layer D — embedded variant face: seeded substitution inside the font's cmap | `layers/layer_d.py`, `fonts/embedder.py` |
+| **`blind_eagle` / `blind_eagle_targeted` profile** — Layer D built from the document's own typeface, ASCII-only, optionally restricted to highlighted regions of a report PDF | `config.py` presets |
 | Layer E — digit substitution, GSUB word swaps, targeted cipher, all in one embedded face | `layers/layer_e.py` |
 | Rendering verification (Word or LibreOffice → PDF → raster → SSIM) | `testing/visual_diff.py` |
 | Extraction harness (7 parsers, 13 cleaner chains, token metrics, similarity) | `testing/parsers.py`, `metrics/` |

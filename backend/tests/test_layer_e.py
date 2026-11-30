@@ -476,3 +476,36 @@ class TestNativeFontIdentity:
         dec_res = decode_docx(str(enc), str(key_path), str(dec))
         assert dec_res.verified_hash_match is True
         assert extract_plain_text(str(dec)) == extract_plain_text(str(src))
+
+
+# ===========================================================================
+# Study profile: blind_eagle
+# ===========================================================================
+
+
+class TestBlindEagleProfile:
+    def test_preset_wiring(self) -> None:
+        from blindeyes.config import PresetName, get_output_suffix, get_preset_config
+
+        full = get_preset_config(PresetName.BLIND_EAGLE, seed=11)
+        assert full.layer_d.enabled and full.layer_d.intensity == 1.0
+        assert full.layer_d.acknowledge_non_extractable is True
+        assert not full.layer_a.enabled and not full.layer_b.enabled and not full.layer_c.enabled
+        assert full.layer_e.enabled is False
+        assert full.layer_e.preserve_font_identity is True
+        assert get_output_suffix(full) == "_blind_eagle"
+
+        targeted = get_preset_config(PresetName.BLIND_EAGLE_TARGETED, seed=11)
+        assert targeted.scope.target_only_highlighted is True
+        assert targeted.scope.target_expand_chars == 250
+        assert get_output_suffix(targeted) == "_blind_eagle_targeted"
+
+    def test_alias_stays_font_like_and_collision_free(
+        self, font_inspector: FontInspector, tmp_path: Path
+    ) -> None:
+        from blindeyes.ooxml.processor import _VariantFontManager
+
+        mgr = _VariantFontManager(font_inspector, {}, str(tmp_path), [], config=LayerEConfig(enabled=True))
+        alias = mgr._alias_for("Times New Roman")
+        assert alias.endswith("Std") or alias.startswith("TNR")
+        assert not alias.lower().startswith("times new roman")

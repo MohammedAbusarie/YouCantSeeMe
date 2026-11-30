@@ -1347,14 +1347,16 @@ class _VariantFontManager:
         if cached:
             return cached
 
-        explicit = str(self._cfg("font_alias", "") or "").strip()
-        candidates: List[str] = []
-        if explicit:
-            candidates.append(explicit.replace("{base}", base_family).strip())
-
         initials = "".join(
             part[0] for part in re.split(r"[^A-Za-z]+", base_family) if part
         ).upper() or "ES"
+
+        explicit = str(self._cfg("font_alias", "") or "").strip()
+        candidates: List[str] = []
+        if explicit:
+            expanded = explicit.replace("{base}", base_family).replace("{initials}", initials)
+            candidates.append(expanded.strip())
+        candidates.append(f"{initials} Std")
         candidates.append(f"{initials}{len(self._aliases) + 1}")
         candidates.append(self._next_family("Enc"))
 

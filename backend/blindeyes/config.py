@@ -20,6 +20,11 @@ class PresetName(str, Enum):
     VISUAL_EXACT = "visual_exact"
     VISUAL_EXACT_TARGETED = "visual_exact_targeted"
     PDF_VARIANT = "pdf_variant"
+    #: Study profile: the document keeps its own typeface; a seeded character stream is
+    #: carried by an embedded variant face, no Unicode-plane tricks at all.
+    BLIND_EAGLE = "blind_eagle"
+    #: Same profile, but only for regions copied from a highlighted PDF report.
+    BLIND_EAGLE_TARGETED = "blind_eagle_targeted"
     CUSTOM = "custom"
 
 
@@ -272,6 +277,31 @@ def get_preset_config(preset: PresetName, seed: Optional[int] = None) -> EncodeC
             layer_e=LayerEConfig(enabled=False),
             scope=ScopeConfig(target_only_highlighted=True),
         )
+    if preset == PresetName.BLIND_EAGLE:
+        return EncodeConfig(
+            preset=preset,
+            seed=seed,
+            layer_a=LayerAConfig(enabled=False),
+            layer_b=LayerBConfig(enabled=False),
+            layer_c=LayerCConfig(enabled=False, enable_homoglyphs=False, enable_zero_width=False),
+            layer_d=LayerDConfig(enabled=True, acknowledge_non_extractable=True, intensity=1.0),
+            layer_e=LayerEConfig(enabled=False, preserve_font_identity=True),
+            scope=ScopeConfig(),
+        )
+    if preset == PresetName.BLIND_EAGLE_TARGETED:
+        return EncodeConfig(
+            preset=preset,
+            seed=seed,
+            layer_a=LayerAConfig(enabled=False),
+            layer_b=LayerBConfig(enabled=False),
+            layer_c=LayerCConfig(enabled=False, enable_homoglyphs=False, enable_zero_width=False),
+            layer_d=LayerDConfig(enabled=True, acknowledge_non_extractable=True, intensity=1.0),
+            layer_e=LayerEConfig(enabled=False, preserve_font_identity=True),
+            scope=ScopeConfig(
+                target_only_highlighted=True,
+                target_expand_chars=250,
+            ),
+        )
     if preset == PresetName.PDF_VARIANT:
         return EncodeConfig(
             preset=preset,
@@ -294,6 +324,10 @@ def get_preset_config(preset: PresetName, seed: Optional[int] = None) -> EncodeC
 
 def get_output_suffix(config: EncodeConfig) -> str:
     """Return a clear, distinct filename suffix for the encoding mode."""
+    if config.preset == PresetName.BLIND_EAGLE:
+        return "_blind_eagle"
+    if config.preset == PresetName.BLIND_EAGLE_TARGETED:
+        return "_blind_eagle_targeted"
     if config.preset == PresetName.VISUAL_EXACT_TARGETED:
         return "_visual_exact_targeted"
     if config.preset == PresetName.VISUAL_EXACT:
