@@ -46,6 +46,7 @@ from blindeyes.testing.report import (
 )
 from blindeyes.testing.structural import validate_structural_integrity
 from blindeyes.postprocess import retitle_pdf_fonts, scrub_pdf_metadata
+from blindeyes.scoring import score_paragraphs, score_text
 from blindeyes.preflight import analyse_pdf, format_report
 from blindeyes.testing.visual_diff import (
     compare_documents_visually,
@@ -68,6 +69,52 @@ def _parse_preset(name: str) -> PresetName:
     except ValueError as exc:
         valid = ", ".join(p.value for p in PresetName)
         raise typer.BadParameter(f"Unknown preset '{name}'. Valid choices: {valid}") from exc
+
+
+@app.command("score")
+def score(
+    path: Path = typer.Argument(..., exists=True, readable=True, help=".docx or .pdf to score."),
+    top: int = typer.Option(10, "--top", help="How many hot paragraphs to list."),
+    gate: Optional[float] = typer.Option(None, "--gate", help="Absolute paragraph threshold; default is document mean + 8."),
+) -> None:
+    """Score prose and provenance with the local rubric (no cipher, no model, no network).
+
+    Reports four dimensions - lexical, structural, specificity, integrity - and lists the
+    paragraphs that read most machine-made, so rewriting can be targeted instead of guessed.
+    """
+    from blindeyes.scoring import score_paragraphs as _hot
+
+    suffix = path.suffix.lower()
+    if suffix in (".docx", ".docm"):
+        import docx
+
+        document = docx.Document(str(path))
+        paragraphs = [p.text for p in document.paragraphs if p.text.strip()]
+    elif suffix == ".pdf":
+        import pymupdf as fitz
+
+        with fitz.open(str(path)) as pdf:
+            paragraphs = [b[4] for page in pdf for b in page.get_text("blocks") if b[4].strip()]
+    else:
+        raise typer.BadParameter("Only .docx/.docm/.pdf can be scored.")
+
+    report = score_text("\n".join(paragraphs))
+    table = Table(title=f"Blind Eyes score — {path.name}")
+    table.add_column("dimension")
+    table.add_column("0-100 (higher = more machine-like)", justify="right")
+    for name, value in report.dimensions.items():
+        table.add_row(name, f"{value:.1f}")
+    table.add_row("composite", f"{report.composite:.1f}", style="bold")
+    table.add_row("band", report.band)
+    console.print(table)
+    if report.evidence:
+        console.print("[dim]evidence: " + "; ".join(report.evidence) + "[/dim]")
+
+    hot = _hot(paragraphs, gate=gate, top_n=top)
+    if hot:
+        console.print(f"\n[bold]Hottest paragraphs[/bold] ({len(hot)} shown)")
+        for idx, r in hot:
+            console.print(f"  p{idx:03d}  {r.composite:5.1f}  {paragraphs[idx][:90]}")
 
 
 @app.command("finalize-pdf")

@@ -62,6 +62,7 @@ Blind Eyes makes those differences **visible and reproducible**:
 | Rendering verification (Word or LibreOffice → PDF → raster → SSIM) | `testing/visual_diff.py` |
 | Extraction harness (7 parsers, 13 cleaner chains, token metrics, similarity) | `testing/parsers.py`, `metrics/` |
 | Extraction profile of any PDF (scripts, invisibles, machine-readable share, n-gram overlap) | `preflight.py` |
+| Rubric scorer: lexical / structural / specificity / integrity, per paragraph, no model and no network | `scoring.py` |
 | PDF post-processing: font identity normalisation, metadata scrubbing | `postprocess.py` |
 | FastAPI service + React studio | `api/app.py`, `frontend/` |
 

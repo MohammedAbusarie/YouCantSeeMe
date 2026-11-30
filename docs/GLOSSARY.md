@@ -53,6 +53,11 @@ runs.
 `cipher_substitution_rate` of the alphabet untouched, so extracted text reads like a bad scan;
 `random` uses a full derangement. Both are bijective, so the rendered page never changes.
 
+**Rubric score** — the four-dimension stylometric score from `scoring.py` (lexical 35 %,
+structural 25 %, specificity 25 %, integrity 15 %). Prose is measured on a confusable-repaired copy;
+integrity is measured on the file exactly as received. Bands: <40 human-leaning, 40–59 inconclusive,
+60–79 substantial machine signals, ≥80 machine-like.
+
 **Extraction profile** — the report produced by `preflight.analyse_pdf()`: script composition,
 invisible character count, machine-readable share per 250-word window, and 5-gram overlap with a
 reference document.
