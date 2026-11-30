@@ -1,0 +1,4 @@
+doc,clean,variant
+paper_a,artifacts/paper_a_clean.docx,artifacts/paper_a_blind_eagle_targeted.docx
+paper_b,artifacts/paper_b_clean.docx,artifacts/paper_b_blind_eagle_targeted.docx
+paper_c,artifacts/paper_c_clean.docx,artifacts/paper_c_blind_eagle_targeted.docx

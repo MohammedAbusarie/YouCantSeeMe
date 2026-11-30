@@ -24,3 +24,6 @@ Thumbs.db
 output_*/
 !output_*/*.md
 *.key.json
+
+# Detector pipeline run directories (generated)
+experiments/detector_pipeline/runs/

@@ -118,3 +118,21 @@ docs/                  mission, architecture, glossary
 Backend `blindeyes` 1.0.0 · 46 tests passing · Python 3.11+ · MIT-style research use.
 See [`docs/MISSION.md`](docs/MISSION.md) for scope, [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 for the pipeline, and [`docs/GLOSSARY.md`](docs/GLOSSARY.md) for terminology.
+
+## Detector reliability pipeline
+
+[`experiments/detector_pipeline/`](experiments/detector_pipeline/README.md) is the measurement rig.
+It does not claim a document passes a scanner; it quantifies how much a run can prove. It validates
+every proxy detector against labelled text before letting it vote, measures the encoding's effect
+inside each document (paired, not pooled), fuses out-of-fold, and records real scans in a
+hash-chained ledger with a beta-binomial stopping rule.
+
+```bash
+cd experiments/detector_pipeline
+python run_pipeline.py selftest     # ~2 s, no model, no corpus, prints "all_pass": true
+python run_pipeline.py power        # how many scans a 90 % claim actually needs
+python -m pytest tests -q           # 120 tests, ~3 s
+```
+
+Read the [README](experiments/detector_pipeline/README.md) first, then the
+[protocol](experiments/detector_pipeline/docs/PROTOCOL.md).
