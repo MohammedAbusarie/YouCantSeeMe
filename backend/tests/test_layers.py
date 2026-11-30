@@ -319,7 +319,12 @@ class TestLayerD:
         assert build_layer_d_plan(cfg_disabled, seed=12345) is None
 
     def test_deterministic_seeded_derangement_cipher(self) -> None:
-        cfg = LayerDConfig(enabled=True, acknowledge_non_extractable=True, intensity=1.0)
+        cfg = LayerDConfig(
+            enabled=True,
+            acknowledge_non_extractable=True,
+            intensity=1.0,
+            cipher_style="random",
+        )
         plan1 = build_layer_d_plan(cfg, seed=2026)
         plan2 = build_layer_d_plan(cfg, seed=2026)
         plan3 = build_layer_d_plan(cfg, seed=9999)
@@ -343,9 +348,50 @@ class TestLayerD:
         assert dec == sample
 
         # Direct adapter deterministic check
-        c1 = create_layer_d_cipher(random.Random(77))
-        c2 = create_layer_d_cipher(random.Random(77))
+        c1 = create_layer_d_cipher(random.Random(77), style="random")
+        c2 = create_layer_d_cipher(random.Random(77), style="random")
         assert c1 == c2
         enc2, stats = apply_layer_d("Scheduler", c1, intensity=1.0, rng=random.Random(77))
         assert stats["chars_ciphered"] == len("Scheduler")
         assert enc2 != "Scheduler"
+
+
+class TestOcrCipherStyle:
+    """Default cipher style: substitutions stay inside OCR-confusion classes."""
+
+    def test_class_preserving_and_injective(self) -> None:
+        from blindeyes.layers.layer_d import generate_letter_cipher
+
+        cipher = generate_letter_cipher(2026, style="ocr", substitution_rate=0.65)
+        assert len(cipher) == 52
+        assert len(set(cipher.values())) == 52  # bijective: the page can never change
+
+        vowels = set("aeiou")
+        for src, dst in cipher.items():
+            if src.lower() in vowels:
+                assert dst.lower() in vowels, (src, dst)
+            else:
+                assert dst.lower() not in vowels, (src, dst)
+            assert src.islower() == dst.islower(), (src, dst)
+
+        changed = sum(1 for a, b in cipher.items() if a != b)
+        assert 20 <= changed <= 45  # a scan gets some letters right, many wrong
+
+    def test_deterministic_and_seed_dependent(self) -> None:
+        from blindeyes.layers.layer_d import generate_letter_cipher
+
+        a = generate_letter_cipher(7, style="ocr")
+        b = generate_letter_cipher(7, style="ocr")
+        c = generate_letter_cipher(8, style="ocr")
+        assert a == b
+        assert a != c
+
+    def test_plausible_extraction(self) -> None:
+        from blindeyes.layers.layer_d import generate_letter_cipher
+
+        cipher = generate_letter_cipher(20261201, style="ocr", substitution_rate=0.65)
+        sample = "occlusion aware person re-identification accuracy"
+        stored = "".join(cipher.get(ch, ch) for ch in sample)
+        assert stored != sample
+        assert stored.replace("-", "") .replace(" ", "").isalpha()
+        assert len(stored) == len(sample)

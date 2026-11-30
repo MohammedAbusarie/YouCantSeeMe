@@ -1713,7 +1713,11 @@ def encode_docx(
 
     e3_cipher: Dict[str, str] = {}
     if config.layer_e.enabled and config.layer_e.e3_letter_cipher and config.layer_e.e3_marked_words:
-        e3_cipher = create_layer_d_cipher(rng)
+        e3_cipher = create_layer_d_cipher(
+            rng,
+            style=config.layer_e.e3_cipher_style,
+            substitution_rate=config.layer_e.e3_cipher_substitution_rate,
+        )
 
     # A single face cannot carry both a letter cipher (which rewrites the cmap of
     # every letter) and GSUB word swaps (which match on base glyph sequences):
@@ -1726,7 +1730,15 @@ def encode_docx(
         approved_e2_swaps = []
 
     layer_d_active = config.layer_d.enabled
-    layer_d_cipher: Dict[str, str] = create_layer_d_cipher(rng) if layer_d_active else {}
+    layer_d_cipher: Dict[str, str] = (
+        create_layer_d_cipher(
+            rng,
+            style=config.layer_d.cipher_style,
+            substitution_rate=config.layer_d.cipher_substitution_rate,
+        )
+        if layer_d_active
+        else {}
+    )
 
     # Caches and counters
     scope_exclude_styles = {s.strip().lower() for s in config.scope.exclude_styles}

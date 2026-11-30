@@ -67,10 +67,24 @@ class LayerCConfig(BaseModel):
 
 
 class LayerDConfig(BaseModel):
-    """Optional Layer D: Non-extractable remapped embedded font (off by default)."""
+    """Optional Layer D: variant embedded face carrying a seeded character stream."""
     enabled: bool = False
     acknowledge_non_extractable: bool = False
     intensity: float = Field(default=0.5, ge=0.0, le=1.0)
+    cipher_style: str = Field(
+        default="ocr",
+        description=(
+            "'ocr' keeps every substitution inside an OCR-confusion class (vowels stay vowels, "
+            "ascenders stay ascenders) and leaves part of the alphabet untouched, so extracted "
+            "text reads like a bad scan; 'random' yields a full derangement instead."
+        ),
+    )
+    cipher_substitution_rate: float = Field(
+        default=0.65,
+        ge=0.0,
+        le=1.0,
+        description="Share of the alphabet that actually changes under the 'ocr' style.",
+    )
 
 
 class WordSwapPair(BaseModel):
@@ -133,6 +147,8 @@ class LayerEConfig(BaseModel):
     # E3: Letter cipher (default OFF; labelled 'copy will look scrambled')
     e3_letter_cipher: bool = False
     e3_marked_words: List[str] = Field(default_factory=list)
+    e3_cipher_style: str = "ocr"
+    e3_cipher_substitution_rate: float = Field(default=0.65, ge=0.0, le=1.0)
     # Keep the manuscript's own typeface (no proprietary -> open font swap)
     preserve_font_identity: bool = True
     font_alias: str = ""

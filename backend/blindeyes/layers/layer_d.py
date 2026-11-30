@@ -11,7 +11,7 @@ import hashlib
 import random
 import string
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Set
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from ..config import LayerDConfig
 from .layer_a import is_rtl_text
@@ -32,12 +32,88 @@ def _seeded_derangement(items: Sequence[str], rng: random.Random) -> Dict[str, s
     return {items[i]: items[(i + shift) % n] for i in range(n)}
 
 
-def generate_letter_cipher(seed: int) -> Dict[str, str]:
+
+# ---------------------------------------------------------------------------
+# Cipher styles
+# ---------------------------------------------------------------------------
+
+# OCR-confusion classes: letters that real scanners/copiers routinely confuse because they
+# share an arch, a bowl, an ascender or a descender.  Substituting *inside* a class keeps the
+# extracted text looking like a badly OCR'd copy of the page instead of a code, while still
+# breaking every token and every n-gram.
+_OCR_CLASSES_LOWER: Tuple[Tuple[str, ...], ...] = (
+    # vowels stay vowels -> the extracted text remains pronounceable ("thet" not "thqt")
+    ("a", "e", "i", "o", "u"),
+    # ascenders / stems (b-d, h-k, t-f are the classic scanner confusions)
+    ("b", "d", "h", "k", "t", "f", "l"),
+    # descenders (p-q, g-y, j are confused constantly)
+    ("p", "q", "g", "y", "j"),
+    # x-height bowls and the c/s/z family
+    ("c", "s", "z"),
+    # arches (rn <-> m is the most common OCR error of all)
+    ("n", "m", "r"),
+    # diagonals
+    ("v", "w", "x"),
+)
+
+
+def _class_permutation(
+    letters: Sequence[str],
+    rng: random.Random,
+    substitution_rate: float,
+) -> Dict[str, str]:
+    """Permute ``letters`` inside their class, keeping a share of them fixed (identity)."""
+    items = list(letters)
+    if len(items) < 2 or substitution_rate <= 0.0:
+        return {ch: ch for ch in items}
+
+    fixed_count = int(round((1.0 - substitution_rate) * len(items)))
+    fixed_count = max(0, min(len(items) - 1, fixed_count))
+    shuffled = items[:]
+    rng.shuffle(shuffled)
+    fixed = shuffled[:fixed_count]
+    movable = [ch for ch in items if ch not in fixed]
+
+    if len(movable) < 2:  # need at least one swap inside the movable set
+        fixed = fixed[:-1]
+        movable = [ch for ch in items if ch not in fixed]
+
+    mapping = {ch: ch for ch in fixed}
+    mapping.update(_seeded_derangement(movable, rng))
+    return mapping
+
+
+def generate_ocr_cipher(seed: int, substitution_rate: float = 0.65) -> Dict[str, str]:
+    """Deterministic cipher whose *extracted* text reads like an OCR pass of the page.
+
+    Every letter is replaced by another letter of the same OCR-confusion class
+    (vowels stay vowels, ascenders stay ascenders, descenders stay descenders),
+    and ``substitution_rate`` of the alphabet is actually changed - the rest maps
+    to itself, exactly like a scanner that gets most characters right.
+    """
+    rng = random.Random(seed ^ 0x4F435231)  # 'OCR1'
+    rate = max(0.0, min(1.0, float(substitution_rate)))
+    combined: Dict[str, str] = {}
+    for cls in _OCR_CLASSES_LOWER:
+        combined.update(_class_permutation(cls, rng, rate))
+    for cls in _OCR_CLASSES_LOWER:
+        upper = tuple(ch.upper() for ch in cls)
+        combined.update(_class_permutation(upper, rng, rate))
+    return combined
+
+def generate_letter_cipher(
+    seed: int,
+    style: str = "ocr",
+    substitution_rate: float = 0.65,
+) -> Dict[str, str]:
     """Generate a deterministic seeded letter-cipher map (true_char -> stored_cipher_char).
 
-    Lowercase ``a..z`` and uppercase ``A..Z`` are each permuted as separate derangements
-    so no letter maps to itself.
+    ``style="ocr"`` (default) confines every substitution to an OCR-confusion class and
+    leaves part of the alphabet untouched, so extracted text looks like a bad scan.
+    ``style="random"`` builds a full derangement of ``a..z`` / ``A..Z`` instead.
     """
+    if (style or "ocr").lower().startswith("ocr"):
+        return generate_ocr_cipher(seed, substitution_rate)
     rng = random.Random(seed ^ 0x4C415944)  # 'LAYD'
     lower_map = _seeded_derangement(list(string.ascii_lowercase), rng)
     upper_map = _seeded_derangement(list(string.ascii_uppercase), rng)
@@ -64,7 +140,11 @@ def build_layer_d_plan(config: LayerDConfig, seed: int) -> Optional[LayerDPlan]:
     """
     if not config.enabled:
         return None
-    char_map = generate_letter_cipher(seed)
+    char_map = generate_letter_cipher(
+        seed,
+        style=getattr(config, "cipher_style", "ocr"),
+        substitution_rate=getattr(config, "cipher_substitution_rate", 0.65),
+    )
     inverse_map = {v: k for k, v in char_map.items()}
     seed_hex = hashlib.sha256(f"layer_d:{seed}".encode("utf-8")).hexdigest()[:8]
     return LayerDPlan(
@@ -103,8 +183,21 @@ def should_cipher_word(
     return rng.random() < config.intensity
 
 
-def create_layer_d_cipher(rng: random.Random) -> Dict[str, str]:
-    """Generate a deterministic letter-cipher derangement from ``rng`` (true -> stored)."""
+def create_layer_d_cipher(
+    rng: random.Random,
+    style: str = "ocr",
+    substitution_rate: float = 0.65,
+) -> Dict[str, str]:
+    """Generate a deterministic letter cipher from ``rng`` (true -> stored)."""
+    if (style or "ocr").lower().startswith("ocr"):
+        # rng-driven variant of the OCR-class cipher (same construction, same guarantees)
+        rate = max(0.0, min(1.0, float(substitution_rate)))
+        combined: Dict[str, str] = {}
+        for cls in _OCR_CLASSES_LOWER:
+            combined.update(_class_permutation(cls, rng, rate))
+        for cls in _OCR_CLASSES_LOWER:
+            combined.update(_class_permutation(tuple(ch.upper() for ch in cls), rng, rate))
+        return combined
     lower_map = _seeded_derangement(list(string.ascii_lowercase), rng)
     upper_map = _seeded_derangement(list(string.ascii_uppercase), rng)
     combined: Dict[str, str] = {}
