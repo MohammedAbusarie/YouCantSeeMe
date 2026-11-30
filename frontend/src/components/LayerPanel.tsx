@@ -38,7 +38,7 @@ const PRESET_CARDS: {
   {
     id: 'maximum',
     label: 'Maximum',
-    desc: 'Full A+B+C intensity + Layer E1 number poisoning enabled.',
+    desc: 'Full A+B+C intensity + Layer E1 number substitution enabled.',
   },
   {
     id: 'search_proof',
@@ -47,13 +47,19 @@ const PRESET_CARDS: {
   },
   {
     id: 'visual_exact',
-    label: 'Visual-Exact (B+C)',
+    label: 'Visual-Exact (Full)',
     badge: 'Zero Shift',
-    desc: 'Layer B (75%, 3/char) + Layer C (80%, 55% ZW), Layer A off. Exact page & table layout.',
+    desc: 'Strict core homoglyphs across the full manuscript (smallCaps/caps protected, Layer A/B/ZW off). Outputs *_visual_exact_full.docx.',
   },
   {
-    id: 'pdf_poison',
-    label: 'PDF-Poison (E1+E2+B+C)',
+    id: 'visual_exact_targeted',
+    label: 'Visual-Exact (Targeted PDF)',
+    badge: 'Targeted',
+    desc: 'Strict Visual-Exact applied ONLY to highlighted paragraphs from your the external detector/mirrored PDF. Outputs *_visual_exact_targeted.docx.',
+  },
+  {
+    id: 'pdf_variant',
+    label: 'PDF-Variant (E1+E2+B+C)',
     badge: 'PDF-Safe',
     desc: 'Layer E1 numbers + E2 CS word swaps (open font) + B (65%) + C (75%). Survives PDF export.',
   },
@@ -388,7 +394,7 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
                 <InfoTooltip text="Replaces Latin letters with glyph-identity-verified Cyrillic/Greek confusables (same glyph outline in the document's font) and inserts non-breaking zero-width joiners." />
               </div>
               <p className="text-xs text-slate-500">
-                Breaks exact search, copy-paste lookup, and naive plagiarism/RAG indexing.
+                Breaks exact search, copy-paste lookup, and naive text matching/RAG indexing.
               </p>
             </div>
           </div>
@@ -500,7 +506,7 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
         )}
       </div>
 
-      {/* Optional Layer D: Uncopyable Mode */}
+      {/* Optional Layer D: Non-extractable Mode */}
       <div className="rounded-xl border border-rose-200/80 bg-rose-50/30 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
@@ -510,7 +516,7 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
             <div>
               <div className="flex items-center gap-1.5">
                 <h4 className="text-sm font-semibold text-slate-900">
-                  Optional Layer D — Uncopyable Font Mode
+                  Optional Layer D — Non-extractable Font Mode
                 </h4>
                 <InfoTooltip text="Embeds a remapped private-use font so copied text becomes unreadable gibberish. Requires explicit acknowledgement and breaks viewers that ignore embedded fonts." />
               </div>
@@ -523,7 +529,7 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
           <label className="relative inline-flex cursor-pointer items-center">
             <input
               type="checkbox"
-              disabled={!config.layer_d.acknowledge_uncopyable}
+              disabled={!config.layer_d.acknowledge_non_extractable}
               checked={config.layer_d.enabled}
               onChange={(e) =>
                 update({ layer_d: { ...config.layer_d, enabled: e.target.checked } })
@@ -538,13 +544,13 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
           <label className="flex cursor-pointer items-start gap-2.5 text-xs text-rose-900">
             <input
               type="checkbox"
-              checked={config.layer_d.acknowledge_uncopyable}
+              checked={config.layer_d.acknowledge_non_extractable}
               onChange={(e) => {
                 const ack = e.target.checked;
                 update({
                   layer_d: {
                     ...config.layer_d,
-                    acknowledge_uncopyable: ack,
+                    acknowledge_non_extractable: ack,
                     enabled: ack ? config.layer_d.enabled : false,
                   },
                 });
@@ -570,12 +576,12 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
             <div>
               <div className="flex items-center gap-1.5">
                 <h4 className="text-sm font-semibold text-slate-900">
-                  Layer E — Value Poisoning (Survives PDF Export)
+                  Layer E — Value Substitution (Survives PDF Export)
                 </h4>
-                <InfoTooltip text="Uses an embedded open-licensed font with remapped digit glyphs (E1), GSUB word ligatures (E2), or letter cipher (E3). Students see the real exam, while copy-paste & PDF extractors receive poisoned values." />
+                <InfoTooltip text="Uses an embedded open-licensed font with remapped digit glyphs (E1), GSUB word ligatures (E2), or letter cipher (E3). Students see the real document, while copy-paste & PDF extractors receive substituted values." />
               </div>
               <p className="text-xs text-slate-600">
-                Number poisoning, approved word swaps, & viewer compatibility matrix.
+                Number substitution, approved word swaps, & viewer compatibility matrix.
               </p>
             </div>
           </div>
@@ -597,13 +603,13 @@ export const LayerPanel: React.FC<LayerPanelProps> = ({
             <Shield className="h-3.5 w-3.5" />
             {config.layer_e.enabled
               ? `Active: ${[
-                  config.layer_e.e1_number_poisoning && 'E1 Numbers',
+                  config.layer_e.e1_number_substitution && 'E1 Numbers',
                   config.layer_e.e2_word_swaps && 'E2 Word Swaps',
                   config.layer_e.e3_letter_cipher && 'E3 Letter Cipher',
                 ]
                   .filter(Boolean)
                   .join(', ') || 'None selected'}`
-              : 'Disabled — enable to poison numbers/terms across PDF exports'}
+              : 'Disabled — enable to variant numbers/terms across PDF exports'}
           </span>
           <button
             type="button"

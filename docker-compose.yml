@@ -3,11 +3,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
-    container_name: examshield-backend
+    container_name: blindeyes-backend
     ports:
       - "8000:8000"
     environment:
-      - EXAMSHIELD_PURGE_MINUTES=30
+      - BLINDEYES_PURGE_MINUTES=30
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
@@ -19,7 +19,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
-    container_name: examshield-frontend
+    container_name: blindeyes-frontend
     ports:
       - "3000:80"
     depends_on:

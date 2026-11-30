@@ -34,8 +34,10 @@ import {
   purgeSession,
   TestResponse,
   testSession,
+  TargetPdfResponse,
   UploadedFileEntry,
   uploadFiles,
+  uploadTargetPdf,
   ViewerMatrixEntry,
   WordSwapPair,
 } from './lib/api';
@@ -60,14 +62,14 @@ export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [presetMap, setPresetMap] = useState<
-    Record<'light' | 'balanced' | 'maximum' | 'search_proof' | 'visual_exact' | 'pdf_poison', EncodeConfig>
+    Record<'light' | 'balanced' | 'maximum' | 'search_proof' | 'visual_exact' | 'pdf_variant', EncodeConfig>
   >(() => ({
     light: makeDefaultPreset('light'),
     balanced: makeDefaultPreset('balanced'),
     maximum: makeDefaultPreset('maximum'),
     search_proof: makeDefaultPreset('search_proof'),
     visual_exact: makeDefaultPreset('visual_exact'),
-    pdf_poison: makeDefaultPreset('pdf_poison'),
+    pdf_variant: makeDefaultPreset('pdf_variant'),
   }));
   const [defaultWordSwaps, setDefaultWordSwaps] = useState<WordSwapPair[]>(DEFAULT_CS_WORD_SWAPS);
   const [viewerMatrix, setViewerMatrix] = useState<ViewerMatrixEntry[]>(DEFAULT_VIEWER_MATRIX);
@@ -79,6 +81,10 @@ export default function App() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [targetPdfInfo, setTargetPdfInfo] = useState<Record<string, TargetPdfResponse>>({});
+  const [targetPdfColor, setTargetPdfColor] = useState<string>('blue');
+  const [targetPdfUploading, setTargetPdfUploading] = useState(false);
+  const [targetPdfError, setTargetPdfError] = useState<string | null>(null);
 
   // Configuration & encode results
   const [config, setConfig] = useState<EncodeConfig>(() => makeDefaultPreset('balanced'));
@@ -92,7 +98,7 @@ export default function App() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
-  // Test suite & leak matrix state
+  // Test suite & recovery matrix state
   const [testResults, setTestResults] = useState<Record<string, TestResponse>>({});
   const [testing, setTesting] = useState(false);
   const [testError, setTestError] = useState<string | null>(null);
@@ -166,7 +172,7 @@ export default function App() {
   };
 
   const handleSelectPreset = (
-    preset: 'light' | 'balanced' | 'maximum' | 'search_proof' | 'visual_exact' | 'pdf_poison'
+    preset: 'light' | 'balanced' | 'maximum' | 'search_proof' | 'visual_exact' | 'pdf_variant'
   ) => {
     const base = presetMap[preset] || makeDefaultPreset(preset);
     setConfig({
@@ -243,10 +249,10 @@ export default function App() {
 
   const navItems: { id: TopTab; label: string; icon: React.ComponentType<{ className?: string }> }[] =
     [
-      { id: 'protect', label: 'Protect Exam', icon: Shield },
+      { id: 'protect', label: 'Protect Document', icon: Shield },
       { id: 'preview', label: 'Visual Preview', icon: Eye },
       { id: 'machine', label: 'Machine View', icon: Code2 },
-      { id: 'test', label: 'Test & Leak Matrix', icon: FlaskConical },
+      { id: 'test', label: 'Test & Recovery Matrix', icon: FlaskConical },
       { id: 'decode', label: 'Decode', icon: KeyRound },
       { id: 'about', label: 'About & Limits', icon: Info },
     ];
@@ -263,14 +269,14 @@ export default function App() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-slate-900">ExamShield</h1>
+                <h1 className="text-base font-bold tracking-tight text-slate-900">Blind Eyes</h1>
                 {health?.version && (
                   <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
                     v{health.version}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500">Academic Exam Integrity Studio</p>
+              <p className="text-[11px] text-slate-500">Academic Document Integrity Studio</p>
             </div>
           </div>
 
@@ -347,9 +353,12 @@ export default function App() {
               <span className="font-semibold" dir="auto">
                 {activeEncodeResult.filename}
               </span>
-              <span className="hidden text-indigo-700 sm:inline">
+              <span className="invisible runs-indigo-700 sm:inline">
                 · Word recovery: {(activeEncodeResult.similarity.word_recovery_rate * 100).toFixed(1)}%
                 · Bloat: {activeEncodeResult.tokens.cl100k_bloat.toFixed(2)}×
+                {activeEncodeResult.target_coverage && (
+                  <> · Highlight coverage: {activeEncodeResult.target_coverage.coverage_percent.toFixed(1)}%</>
+                )}
               </span>
             </div>
 
@@ -361,6 +370,15 @@ export default function App() {
               >
                 <Download className="h-3.5 w-3.5" /> Encoded .docx
               </a>
+              {activeEncodeResult.downloads.encoded_pdf && (
+                <a
+                  href={apiUrl(activeEncodeResult.downloads.encoded_pdf)}
+                  download
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-sky-700"
+                >
+                  <Download className="h-3.5 w-3.5" /> Encoded .pdf
+                </a>
+              )}
               <a
                 href={apiUrl(activeEncodeResult.downloads.key)}
                 download
@@ -408,6 +426,107 @@ export default function App() {
                 uploadError={uploadError}
               />
 
+              {/* Mirrored Highlighted PDF (Targeted Areas) */}
+              {sessionId && activeFile && (
+                <div className="rounded-xl border border-sky-200 bg-white p-5 shadow-sm">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        2. Mirrored Highlighted PDF (Optional)
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Upload a the external detector/highlighted PDF to target only highlighted areas.
+                      </p>
+                    </div>
+                    <select
+                      value={targetPdfColor}
+                      onChange={(e) => setTargetPdfColor(e.target.value)}
+                      className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700"
+                      title="Highlight color"
+                    >
+                      <option value="blue">Blue / Cyan</option>
+                      <option value="yellow">Yellow</option>
+                      <option value="green">Green</option>
+                      <option value="pink">Pink / Red</option>
+                      <option value="any">Any Color</option>
+                    </select>
+                  </div>
+
+                  <label className="mt-2 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-3 py-2.5 text-xs font-medium text-sky-800 hover:bg-sky-50">
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      className="hidden"
+                      disabled={targetPdfUploading}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file || !sessionId || !activeFile) return;
+                        setTargetPdfUploading(true);
+                        setTargetPdfError(null);
+                        try {
+                          const res = await uploadTargetPdf(
+                            sessionId,
+                            file,
+                            activeFile.file_id,
+                            targetPdfColor
+                          );
+                          setTargetPdfInfo((prev) => ({ ...prev, [activeFile.file_id]: res }));
+                          setConfig((prev) => ({
+                            ...prev,
+                            scope: { ...prev.scope, target_only_highlighted: true },
+                          }));
+                        } catch (err) {
+                          setTargetPdfError(
+                            err instanceof Error ? err.message : 'Failed to parse PDF'
+                          );
+                        } finally {
+                          setTargetPdfUploading(false);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                    {targetPdfUploading
+                      ? 'Extracting highlights…'
+                      : targetPdfInfo[activeFile.file_id]
+                      ? 'Replace Highlighted PDF'
+                      : 'Choose Mirrored Highlighted .pdf'}
+                  </label>
+
+                  {targetPdfError && (
+                    <p className="mt-2 text-xs text-rose-700">{targetPdfError}</p>
+                  )}
+
+                  {targetPdfInfo[activeFile.file_id] && (
+                    <div className="mt-3 space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          <strong>{targetPdfInfo[activeFile.file_id].phrase_count}</strong> phrases ·{' '}
+                          <strong>{targetPdfInfo[activeFile.file_id].highlighted_word_count}</strong>{' '}
+                          words ({targetPdfInfo[activeFile.file_id].highlighted_ratio}%)
+                        </span>
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-sky-900">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(config.scope.target_only_highlighted)}
+                            onChange={(e) =>
+                              setConfig((prev) => ({
+                                ...prev,
+                                scope: {
+                                  ...prev.scope,
+                                  target_only_highlighted: e.target.checked,
+                                },
+                              }))
+                            }
+                            className="rounded border-slate-300 text-sky-600"
+                          />
+                          Target highlights only
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Primary Protect Action Card */}
               <div className="rounded-xl border border-indigo-200 bg-white p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-between">
@@ -437,12 +556,12 @@ export default function App() {
                   {encoding ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" /> Protecting{' '}
-                      {files.length > 1 ? `${files.length} Exams...` : 'Exam...'}
+                      {files.length > 1 ? `${files.length} Exams...` : 'Document...'}
                     </>
                   ) : (
                     <>
                       <ShieldCheck className="h-4 w-4" /> Protect{' '}
-                      {files.length > 1 ? `All ${files.length} Exams` : 'Exam Document'}
+                      {files.length > 1 ? `All ${files.length} Exams` : 'Document Document'}
                     </>
                   )}
                 </button>
@@ -484,7 +603,7 @@ export default function App() {
                       2. Protection Configuration
                     </h2>
                     <p className="mb-3 text-xs text-slate-500">
-                      Choose a preset or fine-tune individual Unicode, font-poisoning, and scope
+                      Choose a preset or fine-tune individual Unicode, font-substitution, and scope
                       layers.
                     </p>
                   </div>
@@ -493,7 +612,7 @@ export default function App() {
                     {(
                       [
                         { id: 'layers', label: 'Layers A–D', icon: Sliders },
-                        { id: 'layer_e', label: 'Layer E Poisoning', icon: FlaskConical },
+                        { id: 'layer_e', label: 'Layer E Substitution', icon: FlaskConical },
                         { id: 'scope', label: 'Scope & Exclusions', icon: FileText },
                       ] as {
                         id: ConfigSubTab;
@@ -596,7 +715,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-3 text-center text-[11px] text-slate-400">
-        ExamShield — Local-first Academic Exam Protection · All documents stay on your machine
+        Blind Eyes — local-first document-fidelity research studio · files never leave this machine
         unless you explicitly opt in to the LLM test.
       </footer>
     </div>

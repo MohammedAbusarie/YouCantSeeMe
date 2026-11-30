@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for the ExamShield test suite."""
+"""Shared pytest fixtures for the Blind Eyes test suite."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from examshield.fonts.inspector import FontInspector
-from examshield.testing.corpus import CORPUS_BUILDERS, generate_corpus
+from blindeyes.fonts.inspector import FontInspector
+from blindeyes.testing.corpus import CORPUS_BUILDERS, generate_corpus
 
 
 @pytest.fixture(scope="session")
@@ -30,6 +30,6 @@ def corpus_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     if repo_corpus.is_dir() and all((repo_corpus / name).is_file() for name in expected):
         return repo_corpus
 
-    gen_dir = tmp_path_factory.mktemp("examshield_corpus")
+    gen_dir = tmp_path_factory.mktemp("blindeyes_corpus")
     generate_corpus(str(gen_dir), overwrite=True)
     return gen_dir

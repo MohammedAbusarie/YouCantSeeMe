@@ -10,7 +10,7 @@ from typing import Dict, List
 import pytest
 from lxml import etree
 
-from examshield.config import (
+from blindeyes.config import (
     EncodeConfig,
     LayerAConfig,
     LayerBConfig,
@@ -20,18 +20,18 @@ from examshield.config import (
     PresetName,
     get_preset_config,
 )
-from examshield.layers.layer_a import RLO, is_rtl_text
-from examshield.metrics.similarity import compute_similarity_metrics
-from examshield.metrics.tokens import compute_token_metrics
-from examshield.ooxml.processor import (
+from blindeyes.layers.layer_a import RLO, is_rtl_text
+from blindeyes.metrics.similarity import compute_similarity_metrics
+from blindeyes.metrics.tokens import compute_token_metrics
+from blindeyes.ooxml.processor import (
     DocxFormatError,
     decode_docx,
     encode_docx,
     extract_plain_text,
     inspect_docx,
 )
-from examshield.testing.corpus import CORPUS_BUILDERS
-from examshield.testing.structural import validate_structural_integrity
+from blindeyes.testing.corpus import CORPUS_BUILDERS
+from blindeyes.testing.structural import validate_structural_integrity
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -90,7 +90,7 @@ def test_corpus_inspect_encode_decode_and_structural_integrity(
     assert enc_res.runs_modified > 0
     assert enc_res.encoded_sha256 != enc_res.original_sha256
 
-    # 3. Structural integrity (XML well-formedness, binary SHA-256, no hidden text)
+    # 3. Structural integrity (XML well-formedness, binary SHA-256, no invisible runs)
     srep = validate_structural_integrity(str(src), str(enc_path), allow_added_fonts=False)
     assert srep.passed, f"Structural validation failed for {filename}: {srep.model_dump()}"
 

@@ -17,42 +17,42 @@ const LIMITATIONS = [
     title: 'Layer E Embedded-Font Viewer Caveat',
     severity: 'Critical',
     badgeClass: 'bg-rose-100 text-rose-800',
-    body: 'Layer E (number poisoning, word swaps, letter cipher) depends on the student’s viewer honoring embedded OpenType fonts. Desktop Microsoft Word, LibreOffice Writer, and PDFs exported from Word/LibreOffice are SAFE. Cloud viewers such as Google Docs, Word for the Web, Apple Pages, and many LMS inline previews ignore embedded fonts and will display the poisoned values directly to students. Always consult the Viewer Compatibility Matrix or distribute an exported PDF.',
+    body: 'Layer E (number substitution, word swaps, letter cipher) depends on the student’s viewer honoring embedded OpenType fonts. Desktop Microsoft Word, LibreOffice Writer, and PDFs exported from Word/LibreOffice are SAFE. Cloud viewers such as Google Docs, Word for the Web, Apple Pages, and many LMS inline previews ignore embedded fonts and will display the substituted values directly to students. Always consult the Viewer Compatibility Matrix or distribute an exported PDF.',
   },
   {
     icon: FileOutput,
-    title: 'PDF Export (Adversarial Route 8)',
+    title: 'PDF Export (Robustness Route 8)',
     severity: 'High',
     badgeClass: 'bg-amber-100 text-amber-800',
-    body: 'When a student exports a .docx to PDF, the PDF generator flattens visual layout into glyph runs. This often strips Unicode Bidi controls (Layer A) and invisible variation selectors (Layer B). Only Layer E (embedded font value poisoning) reliably survives PDF export and subsequent PDF text extraction.',
+    body: 'When a student exports a .docx to PDF, the PDF generator flattens visual layout into glyph runs. This often strips Unicode Bidi controls (Layer A) and invisible variation selectors (Layer B). Only Layer E (embedded font value substitution) reliably survives PDF export and subsequent PDF text extraction.',
   },
   {
     icon: Camera,
     title: 'Screenshots, Camera Photos, OCR & Vision LLMs',
     severity: 'Fundamental',
     badgeClass: 'bg-rose-100 text-rose-800',
-    body: 'ExamShield is a text-layer defense. Because protected documents are designed to look visually identical to human eyes, any student who takes a screenshot or phone photo and feeds it to OCR or a Vision-capable LLM (GPT-4o Vision, Claude Vision, Gemini) bypasses all Unicode and font-remapping layers completely.',
+    body: 'Blind Eyes is a text-layer defense. Because protected documents are designed to look visually identical to human eyes, any student who takes a screenshot or phone photo and feeds it to OCR or a Vision-capable LLM (GPT-4o Vision, Claude Vision, Gemini) bypasses all Unicode and font-remapping layers completely.',
   },
   {
     icon: SlidersHorizontal,
     title: 'Unicode Normalization & Confusable Cleaners',
     severity: 'Medium',
     badgeClass: 'bg-amber-100 text-amber-800',
-    body: 'Single-layer defenses (such as zero-width characters or homoglyphs alone) are easily defeated by NFKC normalization, default-ignorable strippers, and UTS #39 confusable skeletons. Use the Balanced or Maximum preset (combining Layers A + B + C) and verify the Leak Matrix stays below 20% word recovery across all chained cleaners.',
+    body: 'Single-layer defenses (such as zero-width characters or homoglyphs alone) are easily defeated by NFKC normalization, default-ignorable strippers, and UTS #39 confusable skeletons. Use the Balanced or Maximum preset (combining Layers A + B + C) and verify the Recovery Matrix stays below 20% word recovery across all chained cleaners.',
   },
   {
     icon: Brain,
     title: 'Frontier Reasoning LLMs',
     severity: 'Medium',
     badgeClass: 'bg-amber-100 text-amber-800',
-    body: 'Strong frontier reasoning models can sometimes reconstruct mildly scrambled or homoglyph-substituted text from surrounding context. Combining nested Bidi reordering (Layer A), high token bloat (Layer B), homoglyphs (Layer C), and Layer E1 number poisoning substantially degrades automated solving.',
+    body: 'Strong frontier reasoning models can sometimes reconstruct mildly scrambled or homoglyph-substituted text from surrounding context. Combining nested Bidi reordering (Layer A), high token bloat (Layer B), homoglyphs (Layer C), and Layer E1 number substitution substantially degrades automated solving.',
   },
   {
     icon: Accessibility,
     title: 'Screen Readers & Accessibility Accommodations',
     severity: 'Important',
     badgeClass: 'bg-indigo-100 text-indigo-800',
-    body: 'Hidden Unicode Bidi overrides, zero-width joiners, homoglyphs, and remapped fonts severely break assistive screen readers (NVDA, JAWS, VoiceOver). ExamShield keeps Image Alt-Text unencoded by default and automatically generates an unencoded Accessible Copy (.docx) for every protected exam — always distribute that Accessible Copy to students with documented accommodations.',
+    body: 'Hidden Unicode Bidi overrides, zero-width joiners, homoglyphs, and remapped fonts severely break assistive screen readers (NVDA, JAWS, VoiceOver). Blind Eyes keeps Image Alt-Text unencoded by default and automatically generates an unencoded Accessible Copy (.docx) for every protected document — always distribute that Accessible Copy to students with documented accommodations.',
   },
 ];
 
@@ -70,9 +70,9 @@ export const AboutLimits: React.FC = () => {
               Honest Limitations & Examiner Guidance (Section 9)
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              ExamShield is a defense-in-depth academic integrity tool that raises friction against
+              Blind Eyes is a defense-in-depth academic integrity tool that raises friction against
               casual copy-paste cheating, automated scraping, and naive LLM pasting — while keeping
-              your exam visually identical for legitimate students. No text-layer obfuscation is
+              your document visually identical for legitimate students. No text-layer obfuscation is
               unbreakable; please review these honest boundaries before deploying in high-stakes
               assessments.
             </p>
@@ -117,7 +117,7 @@ export const AboutLimits: React.FC = () => {
           </h3>
         </div>
         <p className="mb-3 text-xs text-slate-500">
-          These behaviors are normal side effects of Unicode-level exam protection and do not
+          These behaviors are normal side effects of Unicode-level document protection and do not
           indicate document corruption:
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -152,7 +152,7 @@ export const AboutLimits: React.FC = () => {
         <div>
           <strong>Examiner Best Practice:</strong> Always archive the downloaded{' '}
           <code className="rounded bg-amber-100 px-1 py-0.5">.key.json</code> alongside your
-          original exam, verify visual fidelity in <strong>Visual Preview</strong> before
+          original document, verify visual fidelity in <strong>Visual Preview</strong> before
           publishing, and click <strong>Purge Session</strong> when finished on shared workstations.
         </div>
       </div>

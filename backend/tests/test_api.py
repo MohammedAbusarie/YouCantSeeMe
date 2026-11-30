@@ -1,4 +1,4 @@
-"""FastAPI TestClient integration tests for ExamShield REST API."""
+"""FastAPI TestClient integration tests for Blind Eyes REST API."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from examshield.api.app import create_app
-from examshield.config import PresetName, get_preset_config
-from examshield.ooxml.processor import extract_plain_text
+from blindeyes.api.app import create_app
+from blindeyes.config import PresetName, get_preset_config
+from blindeyes.ooxml.processor import extract_plain_text
 
 
 @pytest.fixture()
@@ -93,13 +93,13 @@ def test_full_api_session_lifecycle(
     # 3. POST /api/sessions/{id}/test
     r_test = client.post(
         f"/api/sessions/{session_id}/test",
-        json={"file_id": file_id, "include_leak_matrix": True, "run_visual_if_missing": False},
+        json={"file_id": file_id, "include_recovery_matrix": True, "run_visual_if_missing": False},
     )
     assert r_test.status_code == 200, r_test.text
     test_data = r_test.json()
     assert test_data["structural"]["passed"] is True
-    assert "adversarial" in test_data
-    assert "leak_matrix" in test_data and test_data["leak_matrix"] is not None
+    assert "robustness" in test_data
+    assert "recovery_matrix" in test_data and test_data["recovery_matrix"] is not None
     assert "parsers" in test_data
 
     # 4. GET /api/sessions/{id}/download/{file_id}/encoded|key|accessible|report_html|report_json

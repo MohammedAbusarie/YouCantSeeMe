@@ -19,5 +19,8 @@ Thumbs.db
 *.log
 .env
 
-# Excluded per user request
-README.md
+
+# Generated study outputs
+output_*/
+!output_*/*.md
+*.key.json

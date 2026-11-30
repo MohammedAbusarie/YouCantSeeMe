@@ -51,12 +51,12 @@ export const DecodeTab: React.FC = () => {
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-5">
           <h2 className="text-base font-semibold text-slate-900">
-            Lossless Exam Decoder & Restoration
+            Lossless Document Decoder & Restoration
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             Upload a protected <code className="rounded bg-slate-100 px-1 py-0.5">.docx</code> and
             its paired <code className="rounded bg-slate-100 px-1 py-0.5">.key.json</code> decode
-            key to restore the exact original unencoded exam document.
+            key to restore the exact original unencoded document document.
           </p>
         </div>
 

@@ -73,7 +73,7 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">1. Upload Exam Document(s)</h2>
+            <h2 className="text-base font-semibold text-slate-900">1. Upload Document Document(s)</h2>
             <p className="text-xs text-slate-500">
               Supports single or batch <code className="rounded bg-slate-100 px-1 py-0.5">.docx</code> and{' '}
               <code className="rounded bg-slate-100 px-1 py-0.5">.docm</code> files. Processed locally on your machine.
@@ -129,7 +129,7 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
             )}
           </div>
           <p className="text-sm font-semibold text-slate-800">
-            {uploading ? `Uploading & inspecting... ${uploadProgress}%` : 'Drop .docx / .docm exam files here'}
+            {uploading ? `Uploading & inspecting... ${uploadProgress}%` : 'Drop .docx / .docm document files here'}
           </p>
           <p className="mt-1 text-xs text-slate-500">
             or click to browse — select multiple files for batch protection
@@ -262,7 +262,7 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 {inspection.rtl_runs_count > 0
-                  ? 'RTL text detected (Arabic/Hebrew). ExamShield isolates RTL runs automatically to preserve reading order.'
+                  ? 'RTL text detected (Arabic/Hebrew). Blind Eyes isolates RTL runs automatically to preserve reading order.'
                   : 'No RTL runs detected. Standard LTR bidi protection applies.'}
               </p>
             </div>

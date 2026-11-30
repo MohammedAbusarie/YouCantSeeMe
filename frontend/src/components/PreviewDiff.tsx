@@ -119,7 +119,7 @@ export const PreviewDiff: React.FC<PreviewDiffProps> = ({
           <Eye className="mx-auto h-9 w-9 text-slate-300" />
           <p className="mt-3 text-sm font-semibold text-slate-700">No protected document yet</p>
           <p className="mt-1 text-xs text-slate-500">
-            Upload and encode an exam in the <strong>Protect Exam</strong> tab first, then render a
+            Upload and encode an document in the <strong>Protect Document</strong> tab first, then render a
             visual diff here.
           </p>
         </div>

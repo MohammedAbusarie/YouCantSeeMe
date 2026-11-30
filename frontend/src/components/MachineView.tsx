@@ -211,7 +211,7 @@ export const MachineView: React.FC<MachineViewProps> = ({ paragraphs, filename }
         <Terminal className="mx-auto h-9 w-9 text-slate-300" />
         <p className="mt-3 text-sm font-semibold text-slate-700">No Machine View data yet</p>
         <p className="mt-1 text-xs text-slate-500">
-          Encode an exam in <strong>Protect Exam</strong> to inspect the exact Unicode stream,
+          Encode an document in <strong>Protect Document</strong> to inspect the exact Unicode stream,
           reversed logical order, homoglyphs, and per-paragraph token inflation.
         </p>
       </div>

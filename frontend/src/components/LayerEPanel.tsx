@@ -16,7 +16,7 @@ import {
   E2Candidate,
   EncodeConfig,
   EncodeFileResult,
-  PoisonedNumberEntry,
+  SubstitutedNumberEntry,
   PROPRIETARY_FONT_MAP,
   ViewerMatrixEntry,
   WordSwapPair,
@@ -42,7 +42,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
   encodeResult,
 }) => {
   const [newOrig, setNewOrig] = useState('');
-  const [newPoison, setNewPoison] = useState('');
+  const [newVariant, setNewVariant] = useState('');
   const [newE3Word, setNewE3Word] = useState('');
   const [copiedKey, setCopiedKey] = useState(false);
 
@@ -56,14 +56,14 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
     });
   };
 
-  // Merge detected E2 candidates from uploaded exam + currently approved swaps + defaults
+  // Merge detected E2 candidates from uploaded document + currently approved swaps + defaults
   const candidateRows = useMemo(() => {
     const approvedMap = new Map<string, WordSwapPair>();
     layerE.e2_approved_swaps.forEach((p) => approvedMap.set(p.original.toLowerCase(), p));
 
     const rows: {
       original: string;
-      poisoned: string;
+      substituted: string;
       enabled: boolean;
       context?: string;
       count?: number;
@@ -72,7 +72,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
 
     const seen = new Set<string>();
 
-    // 1. Detected from uploaded exam
+    // 1. Detected from uploaded document
     detectedCandidates.forEach((c) => {
       const orig = c.original || c.word;
       if (!orig) return;
@@ -83,11 +83,11 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
       const defMatch = defaultWordSwaps.find((d) => d.original.toLowerCase() === key);
       rows.push({
         original: orig,
-        poisoned:
-          existing?.poisoned ||
-          c.suggested_poisoned ||
-          c.poisoned ||
-          defMatch?.poisoned ||
+        substituted:
+          existing?.substituted ||
+          c.suggested_substituted ||
+          c.substituted ||
+          defMatch?.substituted ||
           '',
         enabled: existing ? existing.enabled : false,
         context: c.context || c.contexts?.[0],
@@ -103,7 +103,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
       seen.add(key);
       rows.push({
         original: p.original,
-        poisoned: p.poisoned,
+        substituted: p.substituted,
         enabled: p.enabled,
         source: 'custom',
       });
@@ -116,7 +116,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
       seen.add(key);
       rows.push({
         original: d.original,
-        poisoned: d.poisoned,
+        substituted: d.substituted,
         enabled: false,
         source: 'default',
       });
@@ -125,14 +125,14 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
     return rows;
   }, [detectedCandidates, layerE.e2_approved_swaps, defaultWordSwaps]);
 
-  const upsertSwap = (original: string, poisoned: string, enabled: boolean) => {
+  const upsertSwap = (original: string, substituted: string, enabled: boolean) => {
     const key = original.toLowerCase();
     const list = [...layerE.e2_approved_swaps];
     const idx = list.findIndex((p) => p.original.toLowerCase() === key);
     if (idx >= 0) {
-      list[idx] = { original, poisoned, enabled };
+      list[idx] = { original, substituted, enabled };
     } else {
-      list.push({ original, poisoned, enabled });
+      list.push({ original, substituted, enabled });
     }
     updateLayerE({ e2_approved_swaps: list });
   };
@@ -147,11 +147,11 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
 
   const handleAddPair = () => {
     const o = newOrig.trim();
-    const p = newPoison.trim();
+    const p = newVariant.trim();
     if (!o || !p) return;
     upsertSwap(o, p, true);
     setNewOrig('');
-    setNewPoison('');
+    setNewVariant('');
   };
 
   const handleAddE3Word = () => {
@@ -163,19 +163,19 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
     setNewE3Word('');
   };
 
-  // Extract poisoned numbers from encode_result if present
-  const poisonedNumbers: PoisonedNumberEntry[] = useMemo(() => {
+  // Extract substituted numbers from encode_result if present
+  const substitutedNumbers: SubstitutedNumberEntry[] = useMemo(() => {
     if (!encodeResult?.encode_result) return [];
     const er = encodeResult.encode_result;
-    if (Array.isArray(er.poisoned_numbers)) return er.poisoned_numbers;
-    if (Array.isArray(er.layer_e_summary?.poisoned_numbers)) {
-      return er.layer_e_summary.poisoned_numbers;
+    if (Array.isArray(er.substituted_numbers)) return er.substituted_numbers;
+    if (Array.isArray(er.layer_e_summary?.substituted_numbers)) {
+      return er.layer_e_summary.substituted_numbers;
     }
-    if (Array.isArray(er.poisoned_answer_key)) return er.poisoned_answer_key;
-    if (er.poisoned_answer_key && typeof er.poisoned_answer_key === 'object') {
-      return Object.entries(er.poisoned_answer_key).map(([orig, pois]) => ({
+    if (Array.isArray(er.substitution_map)) return er.substitution_map;
+    if (er.substitution_map && typeof er.substitution_map === 'object') {
+      return Object.entries(er.substitution_map).map(([orig, pois]) => ({
         original: orig,
-        poisoned: String(pois),
+        substituted: String(pois),
       }));
     }
     return [];
@@ -185,8 +185,8 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
     (f) => PROPRIETARY_FONT_MAP[f.toLowerCase()]
   );
 
-  const handleCopyPoisonedKey = () => {
-    const payload = JSON.stringify(poisonedNumbers, null, 2);
+  const handleCopySubstitutedKey = () => {
+    const payload = JSON.stringify(substitutedNumbers, null, 2);
     void navigator.clipboard.writeText(payload);
     setCopiedKey(true);
     setTimeout(() => setCopiedKey(false), 1800);
@@ -199,11 +199,11 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
-              Layer E — Embedded-Font Value Poisoning
+              Layer E — Embedded-Font Value Substitution
             </h3>
             <p className="text-xs text-slate-600">
-              Embeds an open-licensed font with remapped glyphs so human readers see true exam
-              values while AI/copy-paste/PDF extractors receive poisoned values.
+              Embeds an open-licensed font with remapped glyphs so human readers see true document
+              values while AI/copy-paste/PDF extractors receive substituted values.
             </p>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-indigo-900">
@@ -254,15 +254,15 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
         </div>
       </div>
 
-      {/* E1: Number Poisoning + Poisoned Answer Key Viewer */}
+      {/* E1: Number Substitution + Substituted Answer Key Viewer */}
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h4 className="text-sm font-semibold text-slate-900">
-              E1 — Number Poisoning (Default ON with Layer E)
+              E1 — Number Substitution (Default ON with Layer E)
             </h4>
             <p className="text-xs text-slate-500">
-              Remaps digit glyphs in exam parameters (e.g. burst times, array sizes, constants) so
+              Remaps digit glyphs in document parameters (e.g. burst times, array sizes, constants) so
               LLMs compute completely wrong answers while students see the exact original numbers.
             </p>
           </div>
@@ -270,25 +270,25 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
             <input
               type="checkbox"
               disabled={!layerE.enabled}
-              checked={layerE.e1_number_poisoning}
-              onChange={(e) => updateLayerE({ e1_number_poisoning: e.target.checked })}
+              checked={layerE.e1_number_substitution}
+              onChange={(e) => updateLayerE({ e1_number_substitution: e.target.checked })}
               className="peer sr-only"
             />
             <div className="h-5 w-9 rounded-full bg-slate-200 after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-indigo-600 peer-checked:after:translate-x-4 peer-disabled:opacity-50" />
           </label>
         </div>
 
-        {/* Poisoned Answer Key Viewer */}
+        {/* Substituted Answer Key Viewer */}
         <div className="mt-3.5 rounded-lg border border-slate-200 bg-slate-50 p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
               <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
-              Poisoned Answer Key Viewer
+              Substituted Answer Key Viewer
             </span>
-            {poisonedNumbers.length > 0 && (
+            {substitutedNumbers.length > 0 && (
               <button
                 type="button"
-                onClick={handleCopyPoisonedKey}
+                onClick={handleCopySubstitutedKey}
                 className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
               >
                 {copiedKey ? (
@@ -303,7 +303,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
               </button>
             )}
           </div>
-          {poisonedNumbers.length > 0 ? (
+          {substitutedNumbers.length > 0 ? (
             <div className="max-h-44 overflow-y-auto rounded border border-slate-200 bg-white">
               <table className="w-full text-left text-xs">
                 <thead className="sticky top-0 bg-slate-100 text-[11px] text-slate-600">
@@ -314,13 +314,13 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {poisonedNumbers.map((entry, idx) => (
+                  {substitutedNumbers.map((entry, idx) => (
                     <tr key={idx}>
                       <td className="px-2.5 py-1.5 font-mono font-semibold text-emerald-700">
                         {entry.original}
                       </td>
                       <td className="px-2.5 py-1.5 font-mono font-semibold text-rose-600">
-                        {entry.poisoned}
+                        {entry.substituted}
                       </td>
                       <td className="max-w-xs truncate px-2.5 py-1.5 text-slate-500" dir="auto">
                         {entry.context || '—'}
@@ -332,7 +332,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
             </div>
           ) : (
             <p className="text-xs text-slate-500">
-              Encode your exam with Layer E + E1 enabled to inspect the exact original → poisoned
+              Encode your document with Layer E + E1 enabled to inspect the exact original → substituted
               number mapping here.
             </p>
           )}
@@ -375,9 +375,9 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
           <span className="text-xs text-slate-400">→</span>
           <input
             type="text"
-            value={newPoison}
-            onChange={(e) => setNewPoison(e.target.value)}
-            placeholder="Poisoned word (e.g. starvation)"
+            value={newVariant}
+            onChange={(e) => setNewVariant(e.target.value)}
+            placeholder="Substituted word (e.g. starvation)"
             className="min-w-[140px] flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
           />
           <button
@@ -396,7 +396,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
               <tr>
                 <th className="w-10 px-2.5 py-2">Use</th>
                 <th className="px-2.5 py-2">Original Word</th>
-                <th className="px-2.5 py-2">Poisoned Replacement</th>
+                <th className="px-2.5 py-2">Substituted Replacement</th>
                 <th className="px-2.5 py-2">Context / Source</th>
                 <th className="w-8 px-2 py-2" />
               </tr>
@@ -412,7 +412,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
                       type="checkbox"
                       checked={row.enabled}
                       onChange={(e) =>
-                        upsertSwap(row.original, row.poisoned, e.target.checked)
+                        upsertSwap(row.original, row.substituted, e.target.checked)
                       }
                       className="rounded border-slate-300 text-indigo-600"
                     />
@@ -428,7 +428,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
                   <td className="px-2.5 py-2">
                     <input
                       type="text"
-                      value={row.poisoned}
+                      value={row.substituted}
                       onChange={(e) => upsertSwap(row.original, e.target.value, row.enabled)}
                       className="w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-rose-700 focus:border-indigo-500 focus:outline-none"
                     />
@@ -438,7 +438,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
                       <span title={row.context}>{row.context}</span>
                     ) : (
                       <span className="capitalize text-slate-400">
-                        {row.source === 'detected' ? 'Detected in exam' : `${row.source} swap`}
+                        {row.source === 'detected' ? 'Detected in document' : `${row.source} swap`}
                       </span>
                     )}
                   </td>
@@ -549,7 +549,7 @@ export const LayerEPanel: React.FC<LayerEPanelProps> = ({
             <p className="text-xs text-slate-500">
               Layer E relies on embedded fonts. Viewers marked{' '}
               <span className="font-semibold text-rose-600">Unsafe</span> ignore embedded fonts and
-              will display the poisoned values to students!
+              will display the substituted values to students!
             </p>
           </div>
         </div>

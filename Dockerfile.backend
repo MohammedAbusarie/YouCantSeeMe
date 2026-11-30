@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    EXAMSHIELD_PURGE_MINUTES=30
+    BLINDEYES_PURGE_MINUTES=30
 
 # Install LibreOffice headless, poppler-utils (pdftotext), and metric-compatible open fonts
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -29,4 +29,4 @@ RUN pip install --no-cache-dir --no-deps -e /app/backend
 
 EXPOSE 8000
 
-CMD ["uvicorn", "examshield.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "blindeyes.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

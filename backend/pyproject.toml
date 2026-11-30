@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "examshield"
+name = "blindeyes"
 version = "1.0.0"
-description = "ExamShield - Invisible Machine-Confusion Encoder for Word Exams (.docx)"
+description = "Blind Eyes - Invisible Extraction-Divergence Encoder for Word Exams (.docx)"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -35,8 +35,8 @@ dependencies = [
 ]
 
 [project.scripts]
-examshield = "examshield.cli:app"
+blindeyes = "blindeyes.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["examshield*"]
+include = ["blindeyes*"]

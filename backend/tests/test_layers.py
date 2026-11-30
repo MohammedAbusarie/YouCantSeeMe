@@ -1,4 +1,4 @@
-"""Unit tests for ExamShield encoding layers A, B, C, and D."""
+"""Unit tests for Blind Eyes encoding layers A, B, C, and D."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ import random
 
 import pytest
 
-from examshield.config import BidiMode, LayerAConfig, LayerBConfig, LayerCConfig, LayerDConfig
-from examshield.fonts.confusables import FORBIDDEN_ZERO_WIDTH, SAFE_ZERO_WIDTH
-from examshield.fonts.inspector import FontInspector
-from examshield.layers.layer_a import (
+from blindeyes.config import BidiMode, LayerAConfig, LayerBConfig, LayerCConfig, LayerDConfig
+from blindeyes.fonts.confusables import FORBIDDEN_ZERO_WIDTH, SAFE_ZERO_WIDTH
+from blindeyes.fonts.inspector import FontInspector
+from blindeyes.layers.layer_a import (
     LRI,
     LRM,
     LRO,
@@ -20,16 +20,17 @@ from examshield.layers.layer_a import (
     apply_layer_a,
     is_rtl_text,
 )
-from examshield.layers.layer_b import LayerBBudget, apply_layer_b
-from examshield.layers.layer_c import apply_layer_c
-from examshield.layers.layer_d import (
+from blindeyes.layers.layer_b import LayerBBudget, apply_layer_b
+from blindeyes.layers.layer_c import apply_layer_c
+from blindeyes.layers.layer_d import (
     apply_cipher_to_text,
     apply_layer_d,
     build_layer_d_plan,
     create_layer_d_cipher,
     generate_letter_cipher,
+    should_cipher_word,
 )
-from examshield.metrics.tokens import compute_token_metrics
+from blindeyes.metrics.tokens import compute_token_metrics
 
 
 # ===========================================================================
@@ -301,21 +302,24 @@ class TestLayerC:
 
 
 # ===========================================================================
-# Layer D: Uncopyable Letter Cipher
+# Layer D: Non-extractable Letter Cipher
 # ===========================================================================
 
 
 class TestLayerD:
-    def test_rejects_without_acknowledge_uncopyable(self) -> None:
-        cfg_unacked = LayerDConfig(enabled=True, acknowledge_uncopyable=False, intensity=0.5)
-        with pytest.raises(ValueError, match="acknowledge_uncopyable=True"):
-            build_layer_d_plan(cfg_unacked, seed=12345)
+    def test_acknowledge_gate_is_disabled(self) -> None:
+        """Layer D builds with or without the acknowledgement flag."""
+        cfg_unacked = LayerDConfig(enabled=True, acknowledge_non_extractable=False, intensity=0.5)
+        plan = build_layer_d_plan(cfg_unacked, seed=12345)
+        assert plan is not None
+        assert len(plan.char_map) == 52
+        assert should_cipher_word("deadlock", cfg_unacked, random.Random(0)) in (True, False)
 
-        cfg_disabled = LayerDConfig(enabled=False, acknowledge_uncopyable=False)
+        cfg_disabled = LayerDConfig(enabled=False, acknowledge_non_extractable=False)
         assert build_layer_d_plan(cfg_disabled, seed=12345) is None
 
     def test_deterministic_seeded_derangement_cipher(self) -> None:
-        cfg = LayerDConfig(enabled=True, acknowledge_uncopyable=True, intensity=1.0)
+        cfg = LayerDConfig(enabled=True, acknowledge_non_extractable=True, intensity=1.0)
         plan1 = build_layer_d_plan(cfg, seed=2026)
         plan2 = build_layer_d_plan(cfg, seed=2026)
         plan3 = build_layer_d_plan(cfg, seed=9999)

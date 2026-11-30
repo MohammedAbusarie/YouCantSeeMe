@@ -4,7 +4,8 @@ export type BuiltinPresetName =
   | 'maximum'
   | 'search_proof'
   | 'visual_exact'
-  | 'pdf_poison';
+  | 'visual_exact_targeted'
+  | 'pdf_variant';
 export type PresetName = BuiltinPresetName | 'custom';
 export type BidiMode = 'overrides' | 'isolates';
 export type TrackedChangesMode = 'encode' | 'strip' | 'skip';
@@ -33,23 +34,24 @@ export interface LayerCConfig {
   enable_zero_width: boolean;
   zero_width_rate: number;
   equations_homoglyphs: boolean;
+  strict_homoglyphs?: boolean;
 }
 
 export interface LayerDConfig {
   enabled: boolean;
-  acknowledge_uncopyable: boolean;
+  acknowledge_non_extractable: boolean;
   intensity: number;
 }
 
 export interface WordSwapPair {
   original: string;
-  poisoned: string;
+  substituted: string;
   enabled: boolean;
 }
 
 export interface LayerEConfig {
   enabled: boolean;
-  e1_number_poisoning: boolean;
+  e1_number_substitution: boolean;
   e2_word_swaps: boolean;
   e2_approved_swaps: WordSwapPair[];
   e3_letter_cipher: boolean;
@@ -63,6 +65,8 @@ export interface ScopeConfig {
   exclude_monospace: boolean;
   monospace_fonts: string[];
   exclude_words: string[];
+  target_phrases?: string[];
+  target_only_highlighted?: boolean;
   encode_headings: boolean;
   encode_headers_footers: boolean;
   encode_footnotes_endnotes: boolean;
@@ -110,8 +114,8 @@ export interface PresetsResponse {
 export interface E2Candidate {
   word: string;
   original?: string;
-  suggested_poisoned?: string;
-  poisoned?: string;
+  suggested_substituted?: string;
+  substituted?: string;
   count?: number;
   context?: string;
   contexts?: string[];
@@ -198,9 +202,9 @@ export interface MachineViewParagraph {
   tokens_after: number;
 }
 
-export interface PoisonedNumberEntry {
+export interface SubstitutedNumberEntry {
   original: string;
-  poisoned: string;
+  substituted: string;
   context?: string;
   paragraph_index?: number;
 }
@@ -212,14 +216,14 @@ export interface EncodeFileResult {
     paragraphs_encoded?: number;
     runs_encoded?: number;
     seed?: number;
-    poisoned_numbers?: PoisonedNumberEntry[];
-    poisoned_answer_key?: Record<string, unknown> | PoisonedNumberEntry[];
+    substituted_numbers?: SubstitutedNumberEntry[];
+    substitution_map?: Record<string, unknown> | SubstitutedNumberEntry[];
     layer_e_summary?: {
       e1_count?: number;
       e2_count?: number;
       e3_count?: number;
       font_switched?: Record<string, string>;
-      poisoned_numbers?: PoisonedNumberEntry[];
+      substituted_numbers?: SubstitutedNumberEntry[];
       [key: string]: unknown;
     };
     warnings?: string[];
@@ -229,11 +233,36 @@ export interface EncodeFileResult {
   tokens: TokenMetrics;
   normalization: NormalizationMetrics;
   machine_view: MachineViewParagraph[];
+  target_coverage?: {
+    total_highlighted_phrases: number;
+    matched_in_original_phrases: number;
+    modified_in_encoded_phrases: number;
+    total_highlighted_words: number;
+    words_matched_in_original: number;
+    words_modified_in_encoded: number;
+    coverage_percent: number;
+    overall_pdf_coverage_percent: number;
+    unmatched_phrases: string[];
+  } | null;
   downloads: {
     encoded: string;
+    encoded_pdf?: string | null;
     key: string;
     accessible?: string;
   };
+}
+
+export interface TargetPdfResponse {
+  session_id: string;
+  file_id: string;
+  color_mode: string;
+  total_pages: number;
+  pages_with_highlights: number[];
+  total_pdf_words: number;
+  highlighted_word_count: number;
+  highlighted_ratio: number;
+  phrase_count: number;
+  sample_phrases: string[];
 }
 
 export interface EncodeResponse {
@@ -282,7 +311,7 @@ export interface CleanerResult {
   notes?: string;
 }
 
-export interface AdversarialSuite {
+export interface RobustnessSuite {
   results: Record<string, CleanerResult>;
   strong_preset_passed: boolean;
   max_evaluated_recovery: number;
@@ -335,9 +364,9 @@ export interface TestResponse {
       [key: string]: unknown;
     }
   >;
-  adversarial_suite: AdversarialSuite;
+  robustness_suite: RobustnessSuite;
   is_strong_preset: boolean;
-  leak_matrix?: LeakMatrixData | null;
+  recovery_matrix?: LeakMatrixData | null;
   downloads: {
     report_html?: string;
     report_json?: string;
@@ -407,22 +436,22 @@ export const DEFAULT_SCOPE_CONFIG: ScopeConfig = {
 };
 
 export const DEFAULT_CS_WORD_SWAPS: WordSwapPair[] = [
-  { original: 'safe', poisoned: 'unsafe', enabled: true },
-  { original: 'unsafe', poisoned: 'safe', enabled: true },
-  { original: 'preemptive', poisoned: 'non-preemptive', enabled: true },
-  { original: 'non-preemptive', poisoned: 'preemptive', enabled: true },
-  { original: 'FCFS', poisoned: 'SJF', enabled: true },
-  { original: 'SJF', poisoned: 'FCFS', enabled: true },
-  { original: 'maximum', poisoned: 'minimum', enabled: true },
-  { original: 'minimum', poisoned: 'maximum', enabled: true },
-  { original: 'deadlock', poisoned: 'starvation', enabled: true },
-  { original: 'starvation', poisoned: 'deadlock', enabled: true },
-  { original: 'with', poisoned: 'without', enabled: true },
-  { original: 'without', poisoned: 'with', enabled: true },
-  { original: 'increase', poisoned: 'decrease', enabled: true },
-  { original: 'decrease', poisoned: 'increase', enabled: true },
-  { original: 'true', poisoned: 'false', enabled: true },
-  { original: 'false', poisoned: 'true', enabled: true },
+  { original: 'safe', substituted: 'unsafe', enabled: true },
+  { original: 'unsafe', substituted: 'safe', enabled: true },
+  { original: 'preemptive', substituted: 'non-preemptive', enabled: true },
+  { original: 'non-preemptive', substituted: 'preemptive', enabled: true },
+  { original: 'FCFS', substituted: 'SJF', enabled: true },
+  { original: 'SJF', substituted: 'FCFS', enabled: true },
+  { original: 'maximum', substituted: 'minimum', enabled: true },
+  { original: 'minimum', substituted: 'maximum', enabled: true },
+  { original: 'deadlock', substituted: 'starvation', enabled: true },
+  { original: 'starvation', substituted: 'deadlock', enabled: true },
+  { original: 'with', substituted: 'without', enabled: true },
+  { original: 'without', substituted: 'with', enabled: true },
+  { original: 'increase', substituted: 'decrease', enabled: true },
+  { original: 'decrease', substituted: 'increase', enabled: true },
+  { original: 'true', substituted: 'false', enabled: true },
+  { original: 'false', substituted: 'true', enabled: true },
 ];
 
 export const DEFAULT_VIEWER_MATRIX: ViewerMatrixEntry[] = [
@@ -444,14 +473,14 @@ export const DEFAULT_VIEWER_MATRIX: ViewerMatrixEntry[] = [
     viewer: 'PDF Exported from Word / LibreOffice',
     category: 'PDF Readers',
     status: 'safe',
-    notes: 'Embedded subset font glyphs survive PDF export; copy-paste yields poisoned text.',
+    notes: 'Embedded subset font glyphs survive PDF export; copy-paste yields substituted text.',
     mitigation: 'Best distribution route when Layer E is enabled.',
   },
   {
     viewer: 'Google Docs / Drive Preview',
     category: 'Cloud Viewer',
     status: 'unsafe',
-    notes: 'Ignores embedded .docx fonts and substitutes cloud fonts, exposing poisoned values!',
+    notes: 'Ignores embedded .docx fonts and substitutes cloud fonts, exposing substituted values!',
     mitigation: 'Do NOT distribute Layer E .docx via Google Docs; export to PDF first.',
   },
   {
@@ -465,7 +494,7 @@ export const DEFAULT_VIEWER_MATRIX: ViewerMatrixEntry[] = [
     viewer: 'Apple Pages / iOS QuickLook',
     category: 'Mobile / macOS',
     status: 'unsafe',
-    notes: 'Does not reliably load embedded .docx fonts; may show poisoned numbers.',
+    notes: 'Does not reliably load embedded .docx fonts; may show substituted numbers.',
     mitigation: 'Export to PDF before sharing with iOS/macOS students.',
   },
   {
@@ -480,7 +509,7 @@ export const DEFAULT_VIEWER_MATRIX: ViewerMatrixEntry[] = [
 export function makeDefaultPreset(preset: PresetName): EncodeConfig {
   const baseLayerE: LayerEConfig = {
     enabled: false,
-    e1_number_poisoning: true,
+    e1_number_substitution: true,
     e2_word_swaps: false,
     e2_approved_swaps: [],
     e3_letter_cipher: false,
@@ -496,7 +525,7 @@ export function makeDefaultPreset(preset: PresetName): EncodeConfig {
       layer_a: { enabled: true, intensity: 0.35, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 4 },
       layer_b: { enabled: true, intensity: 0.3, selectors_per_letter: 1, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
       layer_c: { enabled: true, intensity: 0.35, enable_homoglyphs: true, enable_zero_width: true, zero_width_rate: 0.25, equations_homoglyphs: false },
-      layer_d: { enabled: false, acknowledge_uncopyable: false, intensity: 0.5 },
+      layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
       layer_e: baseLayerE,
       scope: { ...DEFAULT_SCOPE_CONFIG },
     };
@@ -508,8 +537,8 @@ export function makeDefaultPreset(preset: PresetName): EncodeConfig {
       layer_a: { enabled: true, intensity: 1.0, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 2 },
       layer_b: { enabled: true, intensity: 1.0, selectors_per_letter: 4, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
       layer_c: { enabled: true, intensity: 1.0, enable_homoglyphs: true, enable_zero_width: true, zero_width_rate: 0.85, equations_homoglyphs: false },
-      layer_d: { enabled: false, acknowledge_uncopyable: false, intensity: 0.5 },
-      layer_e: { ...baseLayerE, enabled: true, e1_number_poisoning: true },
+      layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
+      layer_e: { ...baseLayerE, enabled: true, e1_number_substitution: true },
       scope: { ...DEFAULT_SCOPE_CONFIG },
     };
   }
@@ -520,7 +549,7 @@ export function makeDefaultPreset(preset: PresetName): EncodeConfig {
       layer_a: { enabled: false, intensity: 0.75, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 4 },
       layer_b: { enabled: false, intensity: 0.65, selectors_per_letter: 2, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
       layer_c: { enabled: true, intensity: 0.85, enable_homoglyphs: true, enable_zero_width: true, zero_width_rate: 0.65, equations_homoglyphs: false },
-      layer_d: { enabled: false, acknowledge_uncopyable: false, intensity: 0.5 },
+      layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
       layer_e: baseLayerE,
       scope: { ...DEFAULT_SCOPE_CONFIG },
     };
@@ -530,25 +559,37 @@ export function makeDefaultPreset(preset: PresetName): EncodeConfig {
       preset,
       seed: null,
       layer_a: { enabled: false, intensity: 0.75, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 4 },
-      layer_b: { enabled: true, intensity: 0.75, selectors_per_letter: 3, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
-      layer_c: { enabled: true, intensity: 0.8, enable_homoglyphs: true, enable_zero_width: true, zero_width_rate: 0.55, equations_homoglyphs: false },
-      layer_d: { enabled: false, acknowledge_uncopyable: false, intensity: 0.5 },
+      layer_b: { enabled: false, intensity: 0.65, selectors_per_letter: 2, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
+      layer_c: { enabled: true, intensity: 0.9, enable_homoglyphs: true, enable_zero_width: false, zero_width_rate: 0.0, equations_homoglyphs: false, strict_homoglyphs: true },
+      layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
       layer_e: baseLayerE,
-      scope: { ...DEFAULT_SCOPE_CONFIG },
+      scope: { ...DEFAULT_SCOPE_CONFIG, target_only_highlighted: false },
     };
   }
-  if (preset === 'pdf_poison') {
+  if (preset === 'visual_exact_targeted') {
+    return {
+      preset,
+      seed: null,
+      layer_a: { enabled: false, intensity: 0.75, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 4 },
+      layer_b: { enabled: false, intensity: 0.65, selectors_per_letter: 2, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
+      layer_c: { enabled: true, intensity: 0.9, enable_homoglyphs: true, enable_zero_width: false, zero_width_rate: 0.0, equations_homoglyphs: false, strict_homoglyphs: true },
+      layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
+      layer_e: baseLayerE,
+      scope: { ...DEFAULT_SCOPE_CONFIG, target_only_highlighted: true },
+    };
+  }
+  if (preset === 'pdf_variant') {
     return {
       preset,
       seed: null,
       layer_a: { enabled: false, intensity: 0.75, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 4 },
       layer_b: { enabled: true, intensity: 0.65, selectors_per_letter: 2, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
       layer_c: { enabled: true, intensity: 0.75, enable_homoglyphs: true, enable_zero_width: true, zero_width_rate: 0.45, equations_homoglyphs: false },
-      layer_d: { enabled: false, acknowledge_uncopyable: false, intensity: 0.5 },
+      layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
       layer_e: {
         ...baseLayerE,
         enabled: true,
-        e1_number_poisoning: true,
+        e1_number_substitution: true,
         e2_word_swaps: true,
         e2_approved_swaps: DEFAULT_CS_WORD_SWAPS.map((s) => ({ ...s })),
         switch_to_open_font: true,
@@ -563,7 +604,7 @@ export function makeDefaultPreset(preset: PresetName): EncodeConfig {
     layer_a: { enabled: true, intensity: 0.98, chunk_mode: 'nested', bidi_mode: 'overrides', min_word_length: 2 },
     layer_b: { enabled: true, intensity: 0.75, selectors_per_letter: 3, use_supplemental_plane: false, max_expansion_ratio: 6.0, max_total_chars: 500000 },
     layer_c: { enabled: true, intensity: 0.8, enable_homoglyphs: true, enable_zero_width: true, zero_width_rate: 0.55, equations_homoglyphs: false },
-    layer_d: { enabled: false, acknowledge_uncopyable: false, intensity: 0.5 },
+    layer_d: { enabled: false, acknowledge_non_extractable: false, intensity: 0.5 },
     layer_e: baseLayerE,
     scope: { ...DEFAULT_SCOPE_CONFIG },
   };
@@ -654,6 +695,34 @@ export function uploadFiles(
   });
 }
 
+export async function uploadTargetPdf(
+  sessionId: string,
+  file: File,
+  fileId?: string,
+  colorMode: string = 'blue'
+): Promise<TargetPdfResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const params = new URLSearchParams({ color_mode: colorMode });
+  if (fileId) params.set('file_id', fileId);
+
+  const res = await fetch(apiUrl(`/api/sessions/${sessionId}/target-pdf?${params.toString()}`), {
+    method: 'POST',
+    body: formData,
+  });
+  if (!res.ok) {
+    let detail = `Failed to upload highlighted PDF (${res.status})`;
+    try {
+      const err = await res.json();
+      if (err?.detail) detail = err.detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
 export async function encodeSession(
   sessionId: string,
   config: EncodeConfig,
@@ -690,7 +759,7 @@ export async function testSession(
   const res = await fetch(apiUrl(`/api/sessions/${encodeURIComponent(sessionId)}/test`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ run_leak_matrix: runLeakMatrix, ...(fileId ? { file_id: fileId } : {}) }),
+    body: JSON.stringify({ run_recovery_matrix: runLeakMatrix, ...(fileId ? { file_id: fileId } : {}) }),
   });
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();

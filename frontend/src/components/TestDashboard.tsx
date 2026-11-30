@@ -66,7 +66,7 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
 }) => {
   const [includeLeakMatrix, setIncludeLeakMatrix] = useState(true);
 
-  // Opt-in LLM Confusion Test state
+  // Opt-in LLM Divergence Test state
   const [llmOptIn, setLlmOptIn] = useState(false);
   const [provider, setProvider] = useState('openai');
   const [apiKey, setApiKey] = useState('');
@@ -104,8 +104,8 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
         <FlaskConical className="mx-auto h-9 w-9 text-slate-300" />
         <p className="mt-3 text-sm font-semibold text-slate-700">No encoded document to test</p>
         <p className="mt-1 text-xs text-slate-500">
-          Protect an exam first in <strong>Protect Exam</strong>, then run structural, parser,
-          normalization, and adversarial cleaner tests here.
+          Protect an document first in <strong>Protect Document</strong>, then run structural, parser,
+          normalization, and robustness cleaner tests here.
         </p>
       </div>
     );
@@ -122,11 +122,11 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Verification Suite & Adversarial Leak Matrix
+            Verification Suite & Robustness Recovery Matrix
           </h2>
           <p className="text-xs text-slate-500">
             Validates OOXML structural integrity, third-party parser extraction, normalization
-            resistance, and Routes 1–13 adversarial cleaners.
+            resistance, and Routes 1–13 robustness cleaners.
           </p>
         </div>
 
@@ -138,7 +138,7 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
               onChange={(e) => setIncludeLeakMatrix(e.target.checked)}
               className="rounded border-slate-300 text-indigo-600"
             />
-            Compute full Leak Matrix
+            Compute full Recovery Matrix
           </label>
           <button
             type="button"
@@ -381,16 +381,16 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
         </div>
       </div>
 
-      {/* Leak Matrix & Adversarial Suite */}
+      {/* Recovery Matrix & Robustness Suite */}
       {testResult && (
         <LeakMatrix
           isStrongPreset={testResult.is_strong_preset}
-          adversarialSuite={testResult.adversarial_suite}
-          leakMatrix={testResult.leak_matrix}
+          robustnessSuite={testResult.robustness_suite}
+          leakMatrix={testResult.recovery_matrix}
         />
       )}
 
-      {/* Optional Opt-In LLM Confusion Test */}
+      {/* Optional Opt-In LLM Divergence Test */}
       <div className="rounded-xl border border-amber-200 bg-white p-5 shadow-sm">
         <div className="mb-3 flex items-start gap-3">
           <div className="rounded-lg bg-amber-100 p-2 text-amber-700">
@@ -398,11 +398,11 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
-              Optional Opt-In: Live LLM Confusion Test
+              Optional Opt-In: Live LLM Divergence Test
             </h3>
             <p className="text-xs text-slate-500">
               Sends a selected question (original vs protected) to an LLM API to verify whether the
-              model becomes confused or answers with poisoned values.
+              model becomes confused or answers with substituted values.
             </p>
           </div>
         </div>
@@ -411,9 +411,9 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
         <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <div>
-            <strong>Privacy Warning — Exam Text Leaves This Machine:</strong> ExamShield normally
-            runs 100% locally. Enabling this test transmits the selected exam question to the
-            external LLM provider you configure below. Never use this on confidential live exams
+            <strong>Privacy Warning — Document Text Leaves This Machine:</strong> Blind Eyes normally
+            runs 100% locally. Enabling this test transmits the selected document question to the
+            external LLM provider you configure below. Never use this on confidential live documents
             unless permitted by your institution.
           </div>
         </div>
@@ -493,7 +493,7 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Querying LLM...
               </>
             ) : (
-              'Run LLM Confusion Test'
+              'Run LLM Divergence Test'
             )}
           </button>
         </form>
@@ -518,7 +518,7 @@ export const TestDashboard: React.FC<TestDashboardProps> = ({
                       : 'bg-rose-100 text-rose-800'
                   }`}
                 >
-                  {llmResult.confused ? 'LLM Confused / Poisoned' : 'LLM Solved Correctly'}
+                  {llmResult.confused ? 'LLM Confused / Substituted' : 'LLM Solved Correctly'}
                 </span>
               )}
             </div>

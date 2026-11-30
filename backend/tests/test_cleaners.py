@@ -1,26 +1,26 @@
-"""Tests for similarity, token bloat, normalization resistance, and Section 8b adversarial cleaners."""
+"""Tests for similarity, token bloat, normalization resistance, and Section 8b robustness cleaners."""
 
 from __future__ import annotations
 
 import random
 
-from examshield.config import LayerAConfig, LayerBConfig, LayerCConfig
-from examshield.layers.layer_a import apply_layer_a
-from examshield.layers.layer_b import apply_layer_b
-from examshield.layers.layer_c import apply_layer_c
-from examshield.metrics.cleaners import (
+from blindeyes.config import LayerAConfig, LayerBConfig, LayerCConfig
+from blindeyes.layers.layer_a import apply_layer_a
+from blindeyes.layers.layer_b import apply_layer_b
+from blindeyes.layers.layer_c import apply_layer_c
+from blindeyes.metrics.cleaners import (
     CLEANER_REGISTRY,
     REQUIRED_STRONG_ROUTES,
-    build_leak_matrix,
-    run_adversarial_cleaner_suite,
+    build_recovery_matrix,
+    run_robustness_cleaner_suite,
 )
-from examshield.metrics.normalization import (
+from blindeyes.metrics.normalization import (
     compute_normalization_resistance,
     confusable_skeleton,
     normalize_nfkc,
     strip_default_ignorables,
 )
-from examshield.metrics.similarity import (
+from blindeyes.metrics.similarity import (
     char_error_rate,
     char_ngram_jaccard,
     compute_similarity_metrics,
@@ -30,7 +30,7 @@ from examshield.metrics.similarity import (
     word_overlap,
     word_recovery_rate,
 )
-from examshield.metrics.tokens import TEXT_FIELD_LIMIT, compute_token_metrics
+from blindeyes.metrics.tokens import TEXT_FIELD_LIMIT, compute_token_metrics
 
 SAMPLE_TEXT = (
     "Compare preemptive Shortest Job First scheduling with non-preemptive First-Come "
@@ -96,9 +96,10 @@ class TestSimilarityMetrics:
         assert exact_match_rate("hello world", "") == 0.0
         assert word_overlap("a b c", "a b c") == 1.0
         assert char_ngram_jaccard("abcdef", "uvwxyz", n=5) == 0.0
-        assert winnowing_shingle_similarity("operating systems exam", "operating systems exam") == 1.0
-        assert levenshtein_similarity("exam", "exam") == 1.0
-        assert char_error_rate("exam", "xxxx") == 0.75
+        assert winnowing_shingle_similarity("operating systems document", "operating systems document") == 1.0
+        assert levenshtein_similarity("document", "document") == 1.0
+        assert char_error_rate("page", "xxxx") == 1.0
+        assert char_error_rate("page", "pxxx") == 0.75
         assert word_recovery_rate("deadlock avoidance", "deadlock avoidance") == 1.0
 
 
@@ -159,14 +160,14 @@ class TestNormalizationResistance:
 
 
 # ===========================================================================
-# Section 8b Adversarial Cleaner Suite & Leak Matrix
+# Section 8b Robustness Cleaner Suite & Recovery Matrix
 # ===========================================================================
 
 
-class TestAdversarialCleanerSuite:
+class TestRobustnessCleanerSuite:
     def test_routes_1_to_13_chains_and_strong_preset(self) -> None:
         abc = _encode_abc(SAMPLE_TEXT)
-        suite = run_adversarial_cleaner_suite(SAMPLE_TEXT, abc)
+        suite = run_robustness_cleaner_suite(SAMPLE_TEXT, abc)
 
         # All deterministic routes 1-7 + 3 chains + routes 8-13 present
         for cid in CLEANER_REGISTRY:
@@ -196,7 +197,7 @@ class TestAdversarialCleanerSuite:
         assert suite.strong_preset_passed is True, f"Strong preset failed: {suite.failure_reasons}"
         assert suite.max_evaluated_recovery < 0.20
 
-    def test_leak_matrix_across_layer_combinations(self) -> None:
+    def test_recovery_matrix_across_layer_combinations(self) -> None:
         a_only = apply_layer_a(
             SAMPLE_TEXT,
             LayerAConfig(enabled=True, intensity=1.0, chunk_mode="nested", min_word_length=2),
@@ -216,7 +217,7 @@ class TestAdversarialCleanerSuite:
         )
         abc = _encode_abc(SAMPLE_TEXT)
 
-        lm = build_leak_matrix(
+        lm = build_recovery_matrix(
             SAMPLE_TEXT,
             {"A_only": a_only, "B_only": b_only, "C_only": c_only, "A+B+C": abc},
         )
