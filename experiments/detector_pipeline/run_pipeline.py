@@ -251,11 +251,18 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 
 def _report(guard, run_guard, paired, instruments, fused, battery, skipped, ledger=None) -> Path:
+    ran = fused.get("detectors") or (paired or {}).get("detectors") or {}
+    run_meta = run_guard.out("run.json")
+    if run_meta.exists():
+        try:
+            ran = json.loads(run_meta.read_text(encoding="utf-8")).get("detectors") or ran
+        except Exception:  # noqa: BLE001 - a stale run.json must not stop the report
+            pass
     state = {
         "generated_at": _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0).isoformat(),
         "root": str(run_guard.root),
         "battery": battery,
-        "n_detectors": len(fused.get("detectors") or []),
+        "n_detectors": len(ran) if isinstance(ran, (list, dict)) else 0,
         "skipped": skipped,
         "conformance": paired.get("conformance") if paired else None,
         "instruments": instruments,
