@@ -43,6 +43,16 @@ highlighted PDF report, with `scope.target_expand_chars` of margin around each r
 **Preserve font identity** — build the variant face from the document's own typeface instead of
 substituting an open-licensed look-alike, so the document keeps its original typography.
 
+**`finalize-pdf`** — the CLI step that normalises a PDF exported from a transformed `.docx`:
+rewrites exporter-internal font names to the real typeface, clears producer/metadata, and prints the
+extraction profile. Exports made on another machine carry `___WRD_EMBED_SUB_<n>` names until this
+runs.
+
+**Cipher style (`ocr` / `random`)** — `ocr` confines every substitution to an OCR-confusion class
+(vowels→vowels, ascenders→ascenders, `c`/`s`/`z`, `n`/`m`/`r`, `v`/`w`/`x`) and leaves
+`cipher_substitution_rate` of the alphabet untouched, so extracted text reads like a bad scan;
+`random` uses a full derangement. Both are bijective, so the rendered page never changes.
+
 **Extraction profile** — the report produced by `preflight.analyse_pdf()`: script composition,
 invisible character count, machine-readable share per 250-word window, and 5-gram overlap with a
 reference document.

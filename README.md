@@ -14,7 +14,13 @@ byte for byte. Nothing leaves the machine it runs on — no network calls, no ac
 
 ```bash
 cd backend
-python -m blindeyes encode paper.docx -o paper.transformed.docx --key paper.key.json --preset visual_exact
+# 1) transform (profile "blind_eagle_targeted" needs a highlighted report PDF)
+python -m blindeyes encode paper.docx -o paper.transformed.docx --key paper.key.json \
+    --preset blind_eagle_targeted --target-pdf report.pdf
+
+# 2) when the transformed .docx is exported to PDF elsewhere (Word, LibreOffice),
+#    normalise that export in one step: font records, metadata, extraction profile
+python -m blindeyes finalize-pdf paper.pdf --reference-pdf paper.original.pdf
 python -m blindeyes decode paper.transformed.docx --key paper.key.json -o paper.restored.docx
 python -m blindeyes test   paper.transformed.docx --original paper.docx
 ```

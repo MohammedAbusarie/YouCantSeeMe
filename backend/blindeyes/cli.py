@@ -45,6 +45,8 @@ from blindeyes.testing.report import (
     generate_json_report,
 )
 from blindeyes.testing.structural import validate_structural_integrity
+from blindeyes.postprocess import retitle_pdf_fonts, scrub_pdf_metadata
+from blindeyes.preflight import analyse_pdf, format_report
 from blindeyes.testing.visual_diff import (
     compare_documents_visually,
     find_libreoffice,
@@ -66,6 +68,30 @@ def _parse_preset(name: str) -> PresetName:
     except ValueError as exc:
         valid = ", ".join(p.value for p in PresetName)
         raise typer.BadParameter(f"Unknown preset '{name}'. Valid choices: {valid}") from exc
+
+
+@app.command("finalize-pdf")
+def finalize_pdf(
+    pdf: Path = typer.Argument(..., exists=True, readable=True, help="PDF exported from the transformed .docx."),
+    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Where to write the normalised PDF. Defaults to in-place."),
+    family: str = typer.Option("Times New Roman", "--family", help="Typeface the font records should report."),
+    ps_name: str = typer.Option("TimesNewRomanPSMT", "--ps-name", help="PostScript name to report."),
+    reference_pdf: Optional[Path] = typer.Option(None, "--reference-pdf", help="Untouched PDF of the same document, for the extraction profile."),
+) -> None:
+    """Normalise an exported PDF: font records, metadata, then report its extraction profile.
+
+    Run this on the PDF your supervisor/Word produced from the transformed .docx.  Word stamps
+    exporter-internal font names (``___WRD_EMBED_SUB_45``) and its own ``Producer`` string on any
+    export; this rewrites both so the file reports the real typeface and no generator history, then
+    prints what a text-analysis pipeline will see.
+    """
+    target = str(output) if output else str(pdf)
+    renamed = retitle_pdf_fonts(str(pdf), target, family=family, ps_name=ps_name)
+    meta = scrub_pdf_metadata(target)
+    console.print(f"[green]Font records rewritten:[/green] {len(renamed)}")
+    console.print(f"[green]Metadata cleared:[/green] {', '.join(meta) if meta else 'already clean'}")
+    report = analyse_pdf(target, reference_pdf=str(reference_pdf) if reference_pdf else None)
+    console.print(format_report(report))
 
 
 @app.command()
