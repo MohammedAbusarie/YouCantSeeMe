@@ -252,30 +252,40 @@ class ClassifierDetector(BaseDetector):
         return float(probs[idx]), {"probs": probs, "label_index": idx, "config_id": model.config.id2label.get(idx)}
 
     def _resolve_label(self, model) -> int:
+        """Find the machine class by name; fall back to index 1 only if nothing matches."""
         id2label = getattr(model.config, "id2label", {}) or {}
         if isinstance(self.ai_label, str):
+            needle = self.ai_label.lower()
             for idx, name in id2label.items():
-                if self.ai_label.lower() in str(name).lower():
+                if needle in str(name).lower():
+                    return int(idx)
+            for idx, name in id2label.items():
+                if any(k in str(name).lower() for k in ("fake", "machine", "chatgpt", "ai", "generated")):
                     return int(idx)
             return 1
         return int(self.ai_label)
 
 
 class OpenAIDetector(ClassifierDetector):
-    """roberta-base-openai-detector: label 1 is the machine class."""
+    """roberta-base-openai-detector.
+
+    Its config maps label 0 to ``fake`` and label 1 to ``real``, so the machine
+    class must be found by name. Hard-coding index 1 would return P(human) and
+    invert every downstream number.
+    """
 
     name = "roberta_openai"
     model_id = "roberta-base-openai-detector"
-    ai_label = 1
+    ai_label = "fake"
     cost_note = "one 512-token forward pass"
 
 
 class ChatGptDetector(ClassifierDetector):
-    """Hello-SimpleAI/chatgpt-detector-roberta: ChatGPT class is label 1."""
+    """Hello-SimpleAI/chatgpt-detector-roberta: the machine class is named ChatGPT."""
 
     name = "roberta_chatgpt"
     model_id = "Hello-SimpleAI/chatgpt-detector-roberta"
-    ai_label = 1
+    ai_label = "chatgpt"
     cost_note = "one 512-token forward pass"
 
 
