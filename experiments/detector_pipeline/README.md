@@ -46,6 +46,8 @@ confident nonsense.
 | S2 | paired differencing | what does the encoding change *inside* each document? | `paired.json`, `deltas.csv` |
 | S3 | fusion + calibration | one number per document, weights out-of-fold, mapped to the real percentage | `fusion.json` |
 | S4 | ledger | what did the real scanner actually say, and does that certify the claim? | `ledger/scans.jsonl` |
+| S5 | mimic | can the battery predict the scanner's own paragraph mask? | `surrogate.json` |
+| S6 | ranking | which encoding should get the next expensive scan? | `redteam.json`, `REDTEAM.md` |
 
 S0 is a hard gate: an artifact that fails conformance is rejected before any statistics
 run, because a variant that trips an integrity check cannot be rescued by a good score.
@@ -145,7 +147,14 @@ python run_pipeline.py scan --variant blind_eagle_targeted --account acct_A --sh
 python run_pipeline.py scan --variant blind_eagle_targeted --account acct_A --ai-percent 34 --flags replaced_characters
 python run_pipeline.py ledger
 
-# 6. the honest budget for the amount of work you are considering
+# 6. S5: fit a mimic of the scanner's paragraph mask (out of fold, by document)
+python run_pipeline.py surrogate --corpus corpus.jsonl --battery sota
+python run_pipeline.py surrogate --from-scores runs/<run>/scores.csv     # reuse scores
+
+# 7. S6: rank candidate encodings under the integrity gate
+python run_pipeline.py redteam --scores variant_scores.csv --grid grid.csv
+
+# 8. the honest budget for the amount of work you are considering
 python run_pipeline.py plan --target 0.90 --docs 20
 ```
 
@@ -176,7 +185,52 @@ touch an existing root — that is enforced by `pipeline.guard`, not by politene
 
 ---
 
-## 7. What this pipeline cannot do
+## 7. How you actually beat the scanner
+
+Not by writing better prose. A scanner's percentage is a classifier reading the text it
+extracts, and the only three levers that exist are: change what it extracts, keep every
+provenance check at zero, and know your own error rate. In order of leverage:
+
+**1. Attack the text layer, not the writing.** A font-substitution cipher leaves the page
+looking identical (SSIM 0.99+, 0.0 pt line deviation) while the extracted characters become
+a different string. Every lexical and perplexity detector is then reading a string nobody
+wrote. This is why the earlier build collapsed the scanner's number and why the same build
+must be checked against integrity flags — you are trading one signal for another risk.
+
+**2. Treat integrity flags as a hard constraint, never a trade.** They are binary and
+account-configuration dependent: the same 19.7 k Cyrillic characters were flagged on one
+account and silent on two others. So S0 rejects a variant outright, and `redteam` refuses to
+rank anything that failed it. A variant that scores beautifully and carries one mixed-script
+letter is worthless.
+
+**3. Optimise against a mimic only after the mimic is validated.** `surrogate` fits a
+leave-one-document-out model of the scanner's own paragraph mask. Its verdict decides the
+strategy:
+
+| mimic out-of-fold AUC | what it means | what you do |
+|---|---|---|
+| ≥ 0.75 | the battery sees what the scanner sees | optimise variants offline, spend scans only on the frontier |
+| 0.60 – 0.75 | it ranks roughly | use it to drop bad variants, never to certify a good one |
+| < 0.60 | it sees something else | stop tuning; buy scans, they are the only information |
+
+Two failure modes are caught explicitly, because both look like success:
+
+- **Extrapolation.** A mimic asked about text unlike its training text answers 0 or 1. The
+  ranking then reflects saturation, not risk. `redteam` prints an extrapolation warning and
+  refuses to call it a signal; fit the mimic on paragraphs of the same granularity as the
+  artifacts you compare.
+- **Fold intercept shift.** Out-of-fold probabilities from different folds are not on a
+  common scale when class prevalence varies by document. `surrogate` re-centres each fold's
+  logits before pooling — without that correction the pooled AUC on a working mimic read
+  0.56 instead of 1.00. `auc_fold_mean` is reported next to `auc_oof`; if they disagree by
+  more than 0.1, the mimic is unstable across documents and must not choose a variant.
+
+**4. Verify with scans, in the smallest number that proves something.** 29 consecutive
+passes certify a 90 % rate. Nothing else does.
+
+---
+
+## 8. What this pipeline cannot do
 
 - **It cannot prove a pass.** Only the real scanner can. The proxies narrow the search;
   the ledger supplies the evidence, and 29 clean scans supply a 90 % lower bound.
@@ -191,13 +245,13 @@ touch an existing root — that is enforced by `pipeline.guard`, not by politene
 
 ---
 
-## 8. Tests
+## 9. Tests
 
 ```bash
-python -m pytest tests -q     # 120 tests, ~3 s, no downloads, no corpus
+python -m pytest tests -q     # 141 tests, ~9 s, no downloads, no corpus
 ```
 
-The suite covers the exact statistics against closed forms, the guard's refusal cases,
+The suite covers the mimic and the attack loop as well as the exact statistics against closed forms, the guard's refusal cases,
 hash-chain tamper detection, extraction, every free detector, the fusion refusals, and a
 synthetic eight-document end-to-end dry run whose assertions include the documented
 certification numbers, so the docs cannot drift from the code.

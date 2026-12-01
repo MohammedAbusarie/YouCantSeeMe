@@ -56,11 +56,15 @@ def main() -> int:
     docs = root / "docs"
     docs.mkdir(parents=True, exist_ok=True)
 
+    # six documents, each mixing unflagged paragraphs with a couple of flagged ones --
+    # the shape a real manuscript has, and the only shape in which leave-one-document-out
+    # can evaluate anything
     corpus = []
-    for i, text in enumerate(HUMAN * 3):
-        corpus.append({"id": f"h{i:02d}", "doc": "human", "index": i, "text": text, "label": 0})
-    for i, text in enumerate(MACHINE * 6):
-        corpus.append({"id": f"m{i:02d}", "doc": "machine", "index": i, "text": text, "label": 1})
+    for d in range(6):
+        for i, text in enumerate(HUMAN[:6]):
+            corpus.append({"id": f"d{d}h{i:02d}", "doc": f"paper_{d}", "index": i, "text": text, "label": 0})
+        for i, text in enumerate(MACHINE[:2]):
+            corpus.append({"id": f"d{d}m{i:02d}", "doc": f"paper_{d}", "index": 10 + i, "text": text, "label": 1})
     (root / "corpus.jsonl").write_text("\n".join(json.dumps(r) for r in corpus) + "\n", encoding="utf-8")
 
     pairs = []
@@ -83,13 +87,58 @@ def main() -> int:
     (root / "percent.csv").write_text("doc,real_percent\n" + "\n".join(f"{k},{v:g}" for k, v in percent.items()) + "\n", encoding="utf-8")
 
     base = ["--root", str(root)]
-    steps = [
+    first = [
         base + ["validate", "--corpus", str(root / "corpus.jsonl"), "--battery", "free", "--run", "v1", "--min-words", "4"],
         base + ["paired", "--pairs", str(root / "pairs.csv"), "--battery", "free", "--run", "v1", "--min-words", "4"],
         base + ["fuse", "--run", "v1", "--labels", str(root / "labels.csv"), "--percent", str(root / "percent.csv"), "--battery", "free"],
+        base + ["surrogate", "--from-scores", str(root / "v1" / "scores.csv"), "--run", "v1"],
+    ]
+
+    def build_variant_scores() -> None:
+        """Turn the paired run into variant-level paragraph scores + an artifact grid."""
+        import csv as _csv
+
+        paired_csv = root / "v1" / "paired_scores.csv"
+        if not paired_csv.exists():
+            return
+        with paired_csv.open(newline="", encoding="utf-8") as fh:
+            rows = list(_csv.DictReader(fh))
+        with (root / "variant_scores.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = _csv.DictWriter(fh, fieldnames=["variant", "doc", "id", "detector", "value"])
+            w.writeheader()
+            for r in rows:
+                w.writerow(
+                    {
+                        "variant": "clean" if r["kind"] == "clean" else "cipher_ocr",
+                        "doc": r["doc"],
+                        "id": f"{r['doc']}_all",
+                        "detector": r["detector"],
+                        "value": r["value"],
+                    }
+                )
+        docs = sorted({r["doc"] for r in rows})
+        (root / "grid.csv").write_text(
+            "variant,doc,conformance,readable_share,decode_ok,real_percent\n"
+            + "\n".join(f"clean,{d},PASS,1.00,True,27" for d in docs)
+            + "\n"
+            + "\n".join(f"cipher_ocr,{d},PASS,0.35,True," for d in docs)
+            + "\n",
+            encoding="utf-8",
+        )
+
+    second = [
+        base + ["redteam", "--scores", str(root / "variant_scores.csv"), "--grid", str(root / "grid.csv"), "--run", "v1"],
         base + ["report", "--run", "v1"],
     ]
-    for step in steps:
+
+    for step in first:
+        print("\n$ run_pipeline.py " + " ".join(step[2:]))
+        code = run_pipeline.main(step)
+        print(f"  exit {code}")
+        if code not in (0, 2):
+            return code
+    build_variant_scores()
+    for step in second:
         print("\n$ run_pipeline.py " + " ".join(step[2:]))
         code = run_pipeline.main(step)
         print(f"  exit {code}")

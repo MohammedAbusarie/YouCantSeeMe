@@ -10,8 +10,9 @@
 #SBATCH --mem=48G
 #SBATCH --time=06:00:00
 #SBATCH --gres=gpu:a100_1g.20gb:1
-#SBATCH --output=logs/%x-%j.out
-#SBATCH --error=logs/%x-%j.err
+# cluster rule: Slurm output must live under /nfs/slurm/zag012/HPC/logs
+#SBATCH --output=/nfs/slurm/zag012/HPC/logs/be_pipe_gpu_%j.out
+#SBATCH --error=/nfs/slurm/zag012/HPC/logs/be_pipe_gpu_%j.err
 
 set -euo pipefail
 

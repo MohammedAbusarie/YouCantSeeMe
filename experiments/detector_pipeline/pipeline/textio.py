@@ -171,6 +171,9 @@ def load_corpus(path: str | Path) -> List[Dict[str, object]]:
         if not text:
             continue
         label = rec.get("label", rec.get("is_ai", rec.get("machine")))
+        if label is None:
+            # paragraph corpora built from a paid report carry the scanner's own mask
+            label = rec.get("turnitin_flag", rec.get("flagged"))
         out.append(
             {
                 "id": str(rec.get("id", f"rec{i:05d}")),

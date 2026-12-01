@@ -23,9 +23,9 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
-from pipeline import fusion, manifest, power, selftest as selftest_mod, stages, stats, textio
+from pipeline import fusion, manifest, power, selftest as selftest_mod, stages, stats, surrogate, textio
 from pipeline.detectors import BATTERIES, build, describe, known
 from pipeline.guard import GuardError, IsolationGuard
 
@@ -276,6 +276,128 @@ def _report(guard, run_guard, paired, instruments, fused, battery, skipped, ledg
     return path
 
 
+def _scores_from_csv(path: str) -> List[Dict[str, object]]:
+    """Read a ``scores.csv`` produced by any stage or by another machine."""
+    rows: List[Dict[str, object]] = []
+    for r in _read_csv(path):
+        raw = (r.get("value") or "").strip()
+        try:
+            value: Optional[float] = float(raw) if raw not in ("", "nan", "None", "NaN") else None
+        except ValueError:
+            value = None
+        lab = (r.get("label") or "").strip()
+        try:
+            label: Optional[int] = int(float(lab)) if lab not in ("", "None", "nan", "NaN") else None
+        except ValueError:
+            label = None
+        direc = (r.get("more_is_machine") or "True").strip().lower()
+        rows.append(
+            {
+                "id": r.get("id") or r.get("index") or "",
+                "doc": r.get("doc") or r.get("variant") or "unknown",
+                "variant": r.get("variant") or "",
+                "detector": r.get("detector") or "",
+                "value": value,
+                "label": label,
+                "more_is_machine": direc not in ("false", "0", "no"),
+                "tier": r.get("tier") or "",
+            }
+        )
+    return rows
+
+
+def cmd_surrogate(args: argparse.Namespace) -> int:
+    """Fit a mimic of the scanner's paragraph mask, out of fold."""
+    guard = IsolationGuard(args.root)
+    run_name = args.run or _now_slug()
+    run_guard = IsolationGuard(guard.dir(run_name))
+
+    if args.from_scores:
+        rows = _scores_from_csv(args.from_scores)
+        _log(f"scores    : {len(rows)} rows from {args.from_scores}")
+    else:
+        dets, skipped = build(battery=args.battery, names=args.only, tiers=args.tiers)
+        if not dets:
+            raise SystemExit("no detector available")
+        _log(f"detectors : {', '.join(d.name for d in dets)}")
+        records = textio.load_corpus(args.corpus)
+        _log(f"corpus    : {len(records)} records")
+        rows = stages.score_corpus(records, dets, run_guard, log=_log, limit=args.limit,
+                                   min_words=args.min_words)
+        run_guard.write_json("run.json", {"battery": args.battery, "detectors": describe(dets),
+                                          "skipped": skipped, "argv": sys.argv})
+
+    mimic = surrogate.fit_mimic(rows, alpha=args.alpha)
+    run_guard.write_json("surrogate.json", mimic)
+
+    if mimic.get("status") != "fitted":
+        _log(f"mimic: {mimic.get('status')} -- {mimic.get('reason')}")
+        return 2
+
+    lo, hi = mimic["auc_oof_ci"]  # type: ignore[index]
+    _log("")
+    _log(f"{'detector':<20}{'n':>6}{'AUC':>8}{'CI low':>8}{'CI high':>8}{'TPR@5%':>8}")
+    for name, r in (mimic["univariate"] or {}).items():  # type: ignore[union-attr]
+        _log(f"{name:<20}{r['n']:>6}{r['auc']:>8.3f}{r['auc_ci'][0]:>8.3f}{r['auc_ci'][1]:>8.3f}"
+             f"{r['tpr_at_fpr_5pct']:>8.2f}")
+    _log("")
+    _log(f"mimic out-of-fold AUC {mimic['auc_oof']:.3f} [{lo:.3f}, {hi:.3f}] over "
+         f"{mimic['n_paragraphs']} paragraphs / {len(mimic['documents'])} documents -> {mimic['verdict']}")
+    _log("")
+    _log("| weights |")
+    for name, w in sorted((mimic["weights"] or {}).items(), key=lambda kv: -abs(kv[1])):  # type: ignore[union-attr]
+        _log(f"  {name:<20}{w:+.3f}")
+    return 0 if str(mimic["verdict"]).startswith("mimic-u") else 2
+
+
+def cmd_redteam(args: argparse.Namespace) -> int:
+    """Rank candidate encodings by predicted risk under the integrity gate."""
+    guard = IsolationGuard(args.root)
+    run_dir = guard.dir(args.run or _latest_run(guard) or _now_slug())
+    run_guard = IsolationGuard(run_dir)
+
+    sur_path = Path(args.surrogate) if args.surrogate else run_guard.out("surrogate.json")
+    if not sur_path.exists():
+        raise SystemExit(f"no surrogate at {sur_path}; run the 'surrogate' stage first")
+    mimic = json.loads(sur_path.read_text(encoding="utf-8"))
+
+    rows = _scores_from_csv(args.scores)
+    shares = surrogate.expected_share_from_scores(rows, mimic)
+
+    grid: Dict[Tuple[str, str], Dict[str, object]] = {}
+    if args.grid:
+        for g in _read_csv(args.grid):
+            grid[(str(g.get("variant", "")), str(g.get("doc", "")))] = g
+
+    variants: List[Dict[str, object]] = []
+    for (variant, doc), r in sorted(shares.items()):
+        g = grid.get((variant, doc), {})
+        readable = g.get("readable_share")
+        variants.append(
+            {
+                "variant": variant,
+                "doc": doc,
+                "conformance": g.get("conformance", "PASS"),
+                "expected_share": r["expected_share"],
+                "readable_share": float(readable) if readable not in (None, "") else None,
+                "decode_ok": g.get("decode_ok"),
+                "real_percent": float(g["real_percent"]) if g.get("real_percent") not in (None, "") else None,
+                "extrapolation_warning": r.get("extrapolation_warning", False),
+            }
+        )
+    if not variants:
+        raise SystemExit("no variant scores found; check the --scores file")
+
+    result = surrogate.redteam_table(variants)
+    result["mimic_verdict"] = mimic.get("verdict")
+    run_guard.write_json("redteam.json", result)
+    md = surrogate.render_redteam(result, mimic)
+    path = run_guard.write_text("REDTEAM.md", md)
+    print(md)
+    _log(f"wrote {path}")
+    return 0
+
+
 def _latest_run(guard: IsolationGuard) -> Optional[str]:
     base = guard.root
     if not base.exists():
@@ -357,6 +479,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--variants", type=int, default=2)
     p.add_argument("--docs", type=int, default=20)
     p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("surrogate", help="fit a mimic of the scanner's paragraph mask (out of fold)")
+    p.add_argument("--corpus", default=None, help="paragraph corpus with labels; omit when --from-scores")
+    p.add_argument("--from-scores", default=None, help="reuse an existing scores.csv instead of scoring")
+    p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--alpha", type=float, default=0.05)
+    add_common(p)
+    p.set_defaults(func=cmd_surrogate)
+
+    p = sub.add_parser("redteam", help="rank candidate encodings under the integrity gate")
+    p.add_argument("--scores", required=True, help="paragraph scores of the variants (variant,doc,id,detector,value)")
+    p.add_argument("--surrogate", default=None, help="surrogate.json; defaults to the run's own")
+    p.add_argument("--grid", default=None, help="optional CSV: variant,doc,conformance,readable_share,decode_ok,real_percent")
+    p.add_argument("--run", default=None)
+    p.set_defaults(func=cmd_redteam)
 
     p = sub.add_parser("report", help="render REPORT.md for a run")
     p.add_argument("--run", default=None)

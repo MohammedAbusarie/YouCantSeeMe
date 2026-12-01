@@ -29,7 +29,7 @@ the same artifact demonstrably behaves differently on different accounts.
 
 ---
 
-## 1. The four hypotheses, in the order they must be tested
+## 1. The six hypotheses, in the order they must be tested
 
 Testing them out of order is the mistake the earlier attempt made.
 
@@ -39,6 +39,8 @@ Testing them out of order is the mistake the earlier attempt made.
 | H2 | *the encoding measurably changes what a proxy sees, inside a document* | paired clean/variant per document, exact signed-rank | a paired effect with an interval, or an explicit "no effect detected" |
 | H3 | *the variant's pass rate exceeds the target on the real scanner* | repeated real scans, beta-binomial stop | posterior P(rate > target) ≥ 0.95 |
 | H4 | *the fused score predicts the real percentage* | ≥ 15 labelled artifacts, isotonic fit | Spearman ≥ 0.5 and a usable prediction band |
+| H5 | *the battery can predict the scanner’s own paragraph mask* | leave-one-document-out mimic, fold-centred logits | out-of-fold AUC ≥ 0.75 with CI low > 0.5 |
+| H6 | *one variant beats another before any scan* | integrity gate, then risk, then Pareto frontier | a single point on the frontier worth 29 scans |
 
 H1 failing means **stop**: no downstream number means anything, and the honest output is
 "the proxies are powerless here". H2 failing means the encoding does not do what the
@@ -195,7 +197,64 @@ the calibration set.
 
 ---
 
-## 6. Threats to validity, named
+## 6. Experiment 4 — the mimic and the ranking loop (H5, H6)
+
+H1–H4 measure. This section is the only part of the protocol that *chooses* something, and it
+is where a project like this usually fools itself, so the guards are explicit.
+
+### 6.1 H5 — can the battery predict the scanner's own mask?
+
+Fit a leave-one-document-out model from paragraph scores to the scanner's paragraph mask:
+
+```bash
+python run_pipeline.py surrogate --corpus corpus.jsonl --battery sota
+```
+
+The verdict decides the strategy, not the mood:
+
+| out-of-fold AUC | verdict | consequence |
+|---|---|---|
+| ≥ 0.75, CI low > 0.5 | `mimic-usable` | variants may be ranked offline |
+| 0.60 – 0.75 | `mimic-weak` | use it only to reject bad variants |
+| < 0.60 | `mimic-useless` | stop tuning; only scans carry information |
+
+Two corrections are mandatory, because both failures look like success:
+
+- **Fold intercept shift.** Class prevalence differs between documents, so out-of-fold
+  probabilities from different folds are not on a common scale. Each fold's logits are
+  re-centred on the grand mean before pooling. Without this, a mimic that separates perfectly
+  reports 0.56. `auc_fold_mean` (per-document AUCs, only for documents holding both classes)
+  is printed beside `auc_oof`; a gap above 0.1 means the mimic is unstable and may not rank.
+- **Extrapolation.** A mimic asked about text unlike its training text answers 0 or 1. Any
+  document with more than half its paragraphs saturated gets `extrapolation_warning`, and
+  `redteam` refuses to present its share as a ranking signal. The usual cause is fitting on
+  paragraphs and scoring whole documents.
+
+### 6.2 H6 — which variant earns the next scan?
+
+```bash
+python run_pipeline.py redteam --scores variant_scores.csv --grid grid.csv
+```
+
+`grid.csv` carries what the scores cannot: `variant,doc,conformance,readable_share,decode_ok,real_percent`.
+
+Ranking rules, in order:
+
+1. **Integrity gate.** `conformance != PASS` → rejected outright, whatever the score. Flags
+   are binary and account-dependent; no number compensates for one.
+2. **Risk.** Among survivors, lower expected flagged share ranks first.
+3. **Frontier.** The Pareto set of (expected flagged share, readable share) is the only
+   honest menu: the point that maximises readability at an acceptable share is the one to
+   defend, and the one to spend scans on.
+4. **Decode failure.** A variant that cannot be decoded back to the original is a dead end
+   even if it ranks first.
+
+Then spend scans on one point of the frontier, and use the stopping rule in §4.5. Ranking is
+not evidence; it is only how you avoid spending scans on variants that were never plausible.
+
+---
+
+## 7. Threats to validity, named
 
 | threat | effect | mitigation |
 |---|---|---|
@@ -209,7 +268,7 @@ the calibration set.
 
 ---
 
-## 7. Failure playbooks
+## 8. Failure playbooks
 
 **An integrity flag appears.** Stop the session. The cause is provenance, not prose: check
 `provenance_risk`, `encoding_anomaly` and the S0 report for that artifact. A flag means the

@@ -8,8 +8,9 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --time=04:00:00
-#SBATCH --output=logs/%x-%j.out
-#SBATCH --error=logs/%x-%j.err
+# cluster rule: Slurm output must live under /nfs/slurm/zag012/HPC/logs
+#SBATCH --output=/nfs/slurm/zag012/HPC/logs/be_pipe_cpu_%j.out
+#SBATCH --error=/nfs/slurm/zag012/HPC/logs/be_pipe_cpu_%j.err
 
 set -euo pipefail
 
