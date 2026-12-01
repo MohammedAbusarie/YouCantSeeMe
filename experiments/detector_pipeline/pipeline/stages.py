@@ -27,6 +27,7 @@ import csv
 import io
 import math
 import os
+from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import fusion, manifest, power, stats, textio
@@ -333,6 +334,123 @@ def stage_ledger(
             "decision": "beta-binomial posterior, stop when P(rate > target) > 0.95",
         },
     }
+
+
+# --------------------------------------------------------------------------- #
+# Scanning one document (baseline and variants alike)
+# --------------------------------------------------------------------------- #
+
+
+def stage_scan_document(
+    path: str,
+    detectors: Sequence[Detector],
+    guard: IsolationGuard,
+    variant: str,
+    surrogate_model: Optional[Dict[str, object]] = None,
+    doc: Optional[str] = None,
+    min_words: int = 25,
+    limit: Optional[int] = None,
+    log: Log = lambda m: None,
+    top_n: int = 10,
+) -> Dict[str, object]:
+    """Score every paragraph of one document and predict its flag risk.
+
+    This is the stage that answers "what would the scanner say about *this* file".
+    It never guesses when the evidence is missing: without a fitted mimic it returns
+    the raw detector values only, and it reports saturating probabilities as
+    extrapolation rather than as confidence.
+    """
+    from . import surrogate as surrogate_mod
+
+    doc_name = doc or Path(path).stem
+    paras = textio.document_paragraphs(path)
+    kept = [(i, p) for i, p in enumerate(paras) if textio.word_count(p) >= min_words]
+    if limit:
+        kept = kept[:limit]
+    log(f"  {doc_name}: {len(paras)} paragraphs, {len(kept)} with >= {min_words} words")
+
+    rows: List[Dict[str, object]] = []
+    probs: List[Tuple[float, str]] = []
+    for idx, para in kept:
+        pid = f"{doc_name}_{idx:04d}"
+        values: Dict[str, Optional[float]] = {}
+        for det in detectors:
+            out = det.score(para)
+            values[det.name] = out.value
+            rows.append(
+                {
+                    "variant": variant,
+                    "doc": doc_name,
+                    "id": pid,
+                    "detector": det.name,
+                    "tier": det.tier,
+                    "family": det.family,
+                    "more_is_machine": det.higher_means_more_machine,
+                    "value": out.value,
+                    "error": out.error,
+                    "words": textio.word_count(para),
+                }
+            )
+        if surrogate_model is not None:
+            p = surrogate_mod.score_paragraph(surrogate_model, values)
+            if p is not None:
+                probs.append((p, para))
+
+    guard.write_text(f"{variant}_scores.csv", _csv(rows))
+
+    result: Dict[str, object] = {
+        "variant": variant,
+        "document": doc_name,
+        "path": str(path),
+        "paragraphs_total": len(paras),
+        "paragraphs_scored": len(kept),
+        "detectors": [d.name for d in detectors],
+        "errors": _error_census(rows),
+        "scores_csv": f"{variant}_scores.csv",
+    }
+
+    if probs:
+        risk = surrogate_mod.document_risk([p for p, _ in probs])
+        result["expected_flagged_share"] = risk["expected_share"]
+        result["share_above_0.5"] = risk["share_above_0.5"]
+        result["p90_probability"] = risk["p90"]
+        result["saturated_share"] = risk["saturated"]
+        result["extrapolation_warning"] = bool(risk["saturated"] > 0.5)
+        probs.sort(key=lambda kv: -kv[0])
+        result["top_paragraphs"] = [
+            {"probability": p, "words": textio.word_count(t), "preview": t[:160]}
+            for p, t in probs[:top_n]
+        ]
+    else:
+        result["note"] = "no fitted mimic supplied: raw detector values only"
+
+    guard.write_json(f"{variant}_scan.json", result)
+    return result
+
+
+def render_scan(result: Dict[str, object]) -> str:
+    """Plain-text rendering of one document scan, for the job log and the chat."""
+    name = result.get("document", "?")
+    out = [f"{name} [{result.get('variant', '')}]"]
+    out.append(
+        f"  paragraphs {result.get('paragraphs_total')} total, "
+        f"{result.get('paragraphs_scored')} scored"
+    )
+    if "expected_flagged_share" in result:
+        share = float(result["expected_flagged_share"])  # type: ignore[arg-type]
+        out.append(f"  expected flagged share : {share:.1%}")
+        out.append(f"  paragraphs >= 0.5      : {float(result['share_above_0.5']):.1%}")  # type: ignore[arg-type]
+        out.append(f"  p90 probability        : {float(result['p90_probability']):.3f}")  # type: ignore[arg-type]
+        if result.get("extrapolation_warning"):
+            out.append("  WARNING: probabilities saturate -> extrapolation, not a ranking")
+        for t in (result.get("top_paragraphs") or [])[:5]:  # type: ignore[union-attr]
+            preview = str(t["preview"]).replace("\n", " ")
+            out.append(f"    p={t['probability']:.3f} ({t['words']}w) {preview[:110]}")
+    else:
+        out.append(f"  {result.get('note', '')}")
+    if result.get("errors"):
+        out.append(f"  detector errors: {result['errors']}")
+    return "\n".join(out) + "\n"
 
 
 # --------------------------------------------------------------------------- #

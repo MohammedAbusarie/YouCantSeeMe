@@ -13,6 +13,7 @@ import io
 import json
 import re
 import unicodedata
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -24,9 +25,39 @@ _DOCX_TOKEN = re.compile(
 )
 _XML_ENTITY = {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'"}
 
+_W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
 
 class ExtractionError(RuntimeError):
-    pass
+    """Raised when a document cannot be turned into text at all."""
+
+
+def _docx_text_via_xml(xml: str) -> Optional[str]:
+    """Parse the part properly; return None if it is not well-formed.
+
+    A regex over ``w:t`` works on files written by one library and fails silently on
+    files written by another: an unpaired or self-closing tag makes the non-greedy
+    match swallow the XML between two runs, so run properties leak into the extracted
+    text. That happened on an encoded manuscript and would have scored XML as prose.
+    ElementTree costs a few milliseconds and cannot make that mistake.
+    """
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+    paragraphs: List[str] = []
+    for para in root.iter(f"{_W_NS}p"):
+        buf: List[str] = []
+        for node in para.iter():
+            tag = node.tag
+            if tag == f"{_W_NS}t":
+                buf.append(node.text or "")
+            elif tag == f"{_W_NS}tab":
+                buf.append("\t")
+            elif tag in (f"{_W_NS}br", f"{_W_NS}cr"):
+                buf.append("\n")
+        paragraphs.append("".join(buf))
+    return "\n".join(paragraphs)
 
 
 def sha256_bytes(blob: bytes) -> str:
@@ -52,12 +83,15 @@ def _unescape(s: str) -> str:
 
 
 def _docx_part_text(xml: str) -> str:
-    """Paragraph text from one OOXML part, walking the tokens in document order.
+    """Paragraph text from one OOXML part.
 
-    A regex over ``w:t`` alone loses paragraph breaks and tabs, because both live
-    *between* runs; matching all four token kinds in one pass keeps the reading
-    order exact without pulling in an XML-parser dependency.
+    Prefers a real XML parse. Falls back to a token walk only when the part is not
+    well-formed, because the token walk is the version that can leak run properties
+    into the text when a ``w:t`` element is unpaired.
     """
+    parsed = _docx_text_via_xml(xml)
+    if parsed is not None:
+        return parsed
     out: List[str] = []
     for m in _DOCX_TOKEN.finditer(xml):
         if m.group("para"):
@@ -93,6 +127,38 @@ def docx_paragraphs(path: str | Path) -> List[str]:
     """Paragraph list; keeps empty entries out but preserves reading order."""
     text = docx_text(path)
     return [p.strip() for p in text.split("\n\n") if p.strip()]
+
+
+def docx_paragraph_list(path: str | Path) -> List[str]:
+    """One entry per Word paragraph.
+
+    ``docx_text`` normalises whitespace, which can merge paragraphs that were
+    separated by a single newline. For paragraph-level scoring we want the real
+    boundary, so this reads the part again and splits on the ``w:p`` breaks.
+    """
+    with zipfile.ZipFile(path) as zf:
+        names = set(zf.namelist())
+        if "word/document.xml" not in names:
+            raise ExtractionError(f"{path} has no word/document.xml")
+        xml = zf.read("word/document.xml").decode("utf-8", errors="replace")
+        raw = _docx_part_text(xml)
+    out: List[str] = []
+    for line in raw.split("\n"):
+        s = re.sub(r"[ \t\u00a0]+", " ", line).strip()
+        if s:
+            out.append(s)
+    return out
+
+
+def document_paragraphs(path: str | Path) -> List[str]:
+    """Paragraphs for any supported type: one per Word paragraph, blanks elsewhere."""
+    p = Path(path)
+    suffix = p.suffix.lower()
+    if suffix == ".docx":
+        return docx_paragraph_list(p)
+    if suffix == ".txt":
+        return [s.strip() for s in Path(p).read_text(encoding="utf-8", errors="replace").split("\n") if s.strip()]
+    return paragraphs(read_text(p))
 
 
 def pdf_text(path: str | Path) -> str:

@@ -1,0 +1,48 @@
+pipeline: scan a single document, and two bugs that made the first scan worthless
+
+New stage `scan-doc`: score one document (Word, PDF or text) paragraph by
+paragraph through the battery and predict its flag risk with a fitted mimic.
+`extract_docs.py` pulls the text layer out of the Word files; `explain_shift.py`
+decomposes a change in predicted risk into per-detector contributions.
+
+Scanning the untampered master and the encoded variant:
+
+    untampered   11.1 % expected flagged share, 3.4 % of paragraphs >= 0.5, p90 0.299
+    encoded       5.7 % expected flagged share, 0.0 % of paragraphs >= 0.5, p90 0.148
+    sum of logit contributions: -0.873
+
+Two bugs had to be fixed before those numbers meant anything:
+
+* textio: the regex OOXML walker leaked run properties into the text when a
+  `<w:t>` element was unpaired (the encoded docx has 2150 opens and 2143
+  closes). One file's "text" was literally XML, and it would have been scored as
+  prose. Replaced with an ElementTree walk (namespace aware), regex kept only as
+  a fallback for malformed parts.
+* surrogate: the logistic coefficients are fitted on standardised features, but
+  centres/scales were never saved, so predictions were made in the wrong units
+  and saturated. The canary: the untampered manuscript scored 0.0 % with
+  p90 = 0.000 for every paragraph -- a clean bill of health that was purely a
+  units bug. `score_paragraph` now standardises and refuses a surrogate without
+  centres/scales. `fit_mimic` saves them.
+
+The decomposition says the 11.1 % -> 5.7 % drop is not evidence of anything:
+
+    detector          mean A    mean B   delta   weight  dlogit
+    ppl                163.6     284.8  +74.1 %   -0.672  -0.413
+    nominalisation    0.0624    0.0203  -67.5 %   +0.254  -0.348
+    ppl_sigma          173.3     371.8 +114.5 %   -0.068  -0.107
+    burstiness         2.298     2.298    0.0 %   +0.422  +0.000
+    provenance_risk        0         0    0.0 %   +0.918  +0.000
+    encoding_anomaly       0         0    0.0 %   +0.272  +0.000
+
+The movement is carried by perplexity, whose AUC against the scanner's mask is
+0.397 -- inverted -- and by nominalisation at 0.502, which is nothing. The one
+detector that does track the mask, burstiness (0.814), is unchanged by the
+encoding, as a substitution cipher must leave sentence lengths alone. So the
+paragraph-level proxies cannot see this encoding work at all; only a
+document-level scan can.
+
+Good news confirmed empirically: provenance_risk and encoding_anomaly are exactly
+zero on the encoded artifact, so no integrity artefact was introduced.
+
+155 tests.

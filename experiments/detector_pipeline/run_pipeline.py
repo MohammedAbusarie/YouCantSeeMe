@@ -398,6 +398,52 @@ def cmd_redteam(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_scan_doc(args: argparse.Namespace) -> int:
+    """Score one document (a Word file, a PDF or text) and predict its flag risk."""
+    guard = IsolationGuard(args.root)
+    run_name = args.run or _now_slug()
+    run_guard = IsolationGuard(guard.dir(run_name))
+
+    mimic: Optional[Dict[str, object]] = None
+    sur_path = Path(args.surrogate) if args.surrogate else None
+    if sur_path is not None:
+        if not sur_path.exists():
+            raise SystemExit(f"no surrogate at {sur_path}")
+        mimic = json.loads(sur_path.read_text(encoding="utf-8"))
+        if mimic.get("status") != "fitted":
+            _log(f"surrogate not usable: {mimic.get('status')} {mimic.get('reason', '')}")
+            mimic = None
+
+    # score exactly the detectors the mimic was fitted on, otherwise it is guessing
+    only = args.only or (list(mimic["detectors"]) if mimic else None)  # type: ignore[index]
+    dets, skipped = build(battery=args.battery, names=only, tiers=args.tiers)
+    if not dets:
+        raise SystemExit("no detector available in this environment")
+    _log(f"detectors : {', '.join(d.name for d in dets)}")
+    if skipped:
+        _log(f"skipped   : {', '.join(s['name'] + ' (' + s['reason'] + ')' for s in skipped)}")
+
+    results = []
+    for spec in args.path:
+        path = Path(spec).expanduser()
+        if not path.is_absolute():
+            path = (Path.cwd() / path).resolve()
+        if not path.exists():
+            raise SystemExit(f"no such document: {path}")
+        variant = args.variant or path.stem
+        res = stages.stage_scan_document(
+            str(path), dets, run_guard, variant=variant, surrogate_model=mimic,
+            doc=args.doc or path.stem, min_words=args.min_words, limit=args.limit, log=_log,
+            top_n=args.top,
+        )
+        results.append(res)
+        print(stages.render_scan(res))
+
+    run_guard.write_json("scans.json", results)
+    _log(f"artifacts: {run_guard.root}")
+    return 0
+
+
 def _latest_run(guard: IsolationGuard) -> Optional[str]:
     base = guard.root
     if not base.exists():
@@ -494,6 +540,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--grid", default=None, help="optional CSV: variant,doc,conformance,readable_share,decode_ok,real_percent")
     p.add_argument("--run", default=None)
     p.set_defaults(func=cmd_redteam)
+
+    p = sub.add_parser("scan-doc", help="score one document (Word/PDF/text) and predict flag risk")
+    p.add_argument("--path", nargs="+", required=True, help="one or more documents")
+    p.add_argument("--variant", default=None, help="label for this encoding (default: file stem)")
+    p.add_argument("--doc", default=None, help="document name used in ids")
+    p.add_argument("--surrogate", default=None, help="fitted surrogate.json to predict with")
+    p.add_argument("--limit", type=int, default=None, help="cap the number of paragraphs")
+    p.add_argument("--top", type=int, default=10, help="how many riskiest paragraphs to show")
+    add_common(p)
+    p.set_defaults(func=cmd_scan_doc)
 
     p = sub.add_parser("report", help="render REPORT.md for a run")
     p.add_argument("--run", default=None)

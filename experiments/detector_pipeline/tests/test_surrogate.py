@@ -97,6 +97,52 @@ def test_document_risk_survives_empty():
     assert risk["expected_share"] != risk["expected_share"]  # NaN
 
 
+def test_fit_mimic_saves_the_standardisation_and_uses_it():
+    """Regression: coefficients are fitted on standardised features.
+
+    Applying them to raw values made every prediction saturate at 0 or 1 -- an
+    untampered manuscript scored "0.0 % flagged" for all 117 paragraphs, which looked
+    like a clean bill of health and was purely a units bug.
+    """
+    rows = _rows(n_par=150, n_docs=3, signal=2.0, seed=5)
+    out = surrogate.fit_mimic(rows)
+    assert "centres" in out and "scales" in out
+    assert len(out["centres"]) == len(out["detectors"])
+
+    # a paragraph sitting where flagged paragraphs sit must score above one sitting
+    # where unflagged paragraphs sit, and neither may be pinned to 0/1
+    flagged_like = {d: out["centres"][i] + 2.0 * out["scales"][i] for i, d in enumerate(out["detectors"])}
+    plain_like = {d: out["centres"][i] - 2.0 * out["scales"][i] for i, d in enumerate(out["detectors"])}
+    p_high = surrogate.score_paragraph(out, flagged_like)
+    p_low = surrogate.score_paragraph(out, plain_like)
+    assert p_high > p_low
+    assert not (p_high > 0.999 and p_low < 0.001), "predictions are saturated: check the scale"
+
+
+def test_score_paragraph_refuses_an_unstandardised_surrogate():
+    broken = {
+        "status": "fitted",
+        "detectors": ["ppl"],
+        "medians": [0.0],
+        "weights": {"ppl": 1.0},
+        "intercept": 0.0,
+    }
+    with pytest.raises(ValueError, match="centres"):
+        surrogate.score_paragraph(broken, {"ppl": 1.0})
+
+
+def test_expected_share_uses_the_training_scale():
+    rows = _rows(n_par=150, n_docs=3, signal=2.0, seed=6)
+    mimic = surrogate.fit_mimic(rows)
+    plain = [{"variant": "v", "doc": "paper", "id": f"p{i}", "detector": "rubric", "value": -1.5}
+             for i in range(5)]
+    flagged = [{"variant": "v", "doc": "paper", "id": f"p{i}", "detector": "rubric", "value": 1.5}
+               for i in range(5)]
+    share_plain = surrogate.expected_share_from_scores(plain, mimic)[("v", "paper")]["expected_share"]
+    share_flagged = surrogate.expected_share_from_scores(flagged, mimic)[("v", "paper")]["expected_share"]
+    assert share_flagged > share_plain
+
+
 def test_document_risk_flags_saturation():
     assert surrogate.document_risk([1.0, 1.0, 0.9999])["saturated"] == 1.0
     assert surrogate.document_risk([0.4, 0.6])["saturated"] == 0.0

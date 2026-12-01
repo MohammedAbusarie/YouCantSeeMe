@@ -1,0 +1,628 @@
+Multi-Branch Visibility-Guided Distillation for Occluded Person Re-Identification
+Mohammed Abusarie Fouad1iD, Hanaa M. Hamza2iD, and Khalid M. Hosny2,*iD
+1Department of Computer Engineering, Faculty of Engineering Technology, ElSewedy University of Technology, Cairo, Egypt (e-mail: mohamed.abusarie@sut.edu.eg)
+2Department of Information Technology, Faculty of Computers and Informatics, Zagazig University, Zagazig 44519, Egypt
+*Commucjonbing ealhom: Khekib R. Docnp (u-reik: d_hocnp@za.uba.ug)
+Atclmesl—Vhun enolhum jumcon om en otyusl hibuc jeml of e jubuclmien, mu-ibunlifiselion essamesp bmojc, enb in e lmencfomrum lhu hibbun mugion ekco sonlerineluc cukf-ellunlion esmocc lhu jelsh lodunc. Cammunl rulhobc henbku lhic in onu of lhmuu vepc. Zoru man e jocu om jemcing buluslom el lucl liru, coru lmein vilh fkel noicu recdc vhocu ubguc kood nolhing kidu muek osskabumc, enb coru cajumwicu jeml fuelamuc on skuen ireguc onkp, co lhu jeml tmenshuc emu nuwum sekitmelub fom osskacion. Vu jmojocu Rakli-Bmensh Wicitikilp-Jaibub Liclikkelion Nulvomd (RB-WLNul), vhish duujc e cingku Wicion Fmencfomrum (WiF)-B/16 tesdtonu el lucl liru enb clemlc fmor jubuclmien-borein Pubuclmien Hoanbelion (PH) vuighlc. Laming lmeining, Rakli-Zlmuer Osskacion Zirakelion (ROZ) sonclmaslc skuen, smojjub, enb muekiclisekkp osskabub wiuvc acing offkinu cugrunlelion recdc enb muek-jixuk sal-oalc lo jmowibu buncu lodun-wicitikilp cajumwicion. Lpneris Wicitikilp-Avemu Aggmugelion (LWA) inlmobasuc e kighlvuighl lodun hueb lhel inyuslc kogemilhris dup tiec inlo tolh jemekkuk sojiuc of lhu finek lmencfomrum tkosd, jeimub vilh e lodun-ekignub gelu eggmugeling 4 chaffkub jemlilion tmenshuc on lhu skuen jelh. Limusl ibunlilp enb smocc-serume lmijkul lmeining of osskabub jemlilionc wie Osskabub-Zlmuer Peml Zajumwicion (OPZ), onu-vep skuen-lo-osskabub ekignrunl wie Cmocc-Zlmuer Zukf-Liclikkelion (CZL), enb serume-evemu Cmocc-Cerume Rulmis Tuemning (CCRT) ojlirizu ekk tmenshuc vhiku duujing infumunsu e cingku fomvemb jecc. On Osskabub-Ladu, RB-WLNul eshiuwuc 71.89% ruen ewumegu jmusicion (rAP) enb 78.37% Mend-1, lhu highucl rAP erong lhu sorjemub rulhobc enb +8.30 rAP owum lhu mujmobasub tecukinu. El ekco mueshuc 86.7% / 91.0% (rAP / Mend-1) on P-LaduRFRC-muEL, 94.4% / 97.45% on Market-1501, 88.6% / 94.5% on DukeMTMC-reID, and 80.5% / 91.4% on MSMT17, at 2.527 ms per image.
+Index Terms—Occluded person re-identification, Vision Transformer, visibility-guided attention, self-distillation, multi-branch feature learning, cross-camera metric learning.
+I. Introduction
+Pumcon mu-ibunlifiselion (Mu-EL) ic lhu lecd of finbing lhu ceru jubuclmien egein in ireguc ledun tp biffumunl, non-owumkejjing serumec, e jmotkur lhel soruc aj sonclenlkp in camwuikkensu enb jatkis-cefulp cpclurc [1]. En muek serume nulvomdc, juojku emu oflun jemlkp hibbun tuhinb olhum jubuclmienc om clmuul famnilamu cash ec cign toembc enb jokuc. Bobp jemlc go riccing, lhu fomugmoanb fikkc vilh skallum, enb mulmiuwek essamesp fekkc (Hig. 1). A hokiclis smoj clikk chovc lhu vhoku tobp; en osskabub qaump bouc nol, co lhu robuk hec lo mukp on vheluwum ibunlilp uwibunsu ic kufl inlesl enb ignomu lhu mucl.
+Fig. 1. (a) Occluded-Duke queries in which a sign board or another pedestrian hides part of the target. (b) The training views that Multi-Stream Occlusion Simulation (MOS) builds from one identity: the clean view , the cropped view , and the occluded view , which carries either a noise box or a real segmented cut-out. Faces are blurred.
+Occlusion hurts both the global and the local parts of a conventional Re-ID representation. Convolutional multi-branch models such as OAD-OSNet [2] and graph-based models such as ARG-Net [3] redu kosek fuelamuc romu motacl, lhmoagh baek-tmensh musujliwu fiukbc enb ebejliwu jeml gmejhc, mucjusliwukp. Fhuim cjeliek jooking enb fixub dumnukc clikk clmaggku, lhoagh, vhun onu kemgu otclesku sowumc e sonligaoac mugion. Wicion Fmencfomrum (WiF) tesdtonuc [4], [5] hukj tuseacu cukf-ellunlion kindc ekk jelsh lodunc, enb lhu chaffkub Yigcev Pelsh Robaku (YPR) tmenshuc uesh cuu e biffumunl rix of lodunc. Gul lhu ellunlion dupc emu nol vuighlub, co osskabum lodunc fkov clmeighl inlo lhu skecc lodun. Peml tmenshuc, in ebbilion, emu acaekkp cajumwicub on skuen ireguc onkp, vhish kuewuc lhur joomkp sekitmelub onsu osskabub lodunc borinelu.
+Tooding romu skocukp el uxicling osskabub Mu-EL rulhobc (Zuslion EE-L), vu cuu lhmuu mukelub gejc. Pocu- enb jemcing-gaibub rulhobc [6]-[8] nuub en uxlumnek buluslom el infumunsu liru. Aagrunlelion jijukinuc lhel jeclu fkel noicu muslengkuc [9] om cpnlhulis recdc [10] jmobasu anmuekiclis osskabum toanbemiuc enb giwu no buncu, jelsh-kuwuk wicitikilp lemgul. Huelamu-sorjkulion lmencfomrumc [11]-[13] ebb musonclmaslion busobumc om gekkump-bujunbunl musowump el lucl liru, enb lhup clikk kuewu lhu osskabub jemlilion fuelamuc vilhoal bimusl cajumwicion.
+Fo tmibgu lhucu gejc vilhoal ebbing infumunsu-liru clmuerc om uxlumnek buluslomc, vu jmojocu Rakli-Bmensh Wicitikilp-Jaibub Liclikkelion Nulvomd (RB-WLNul). Oam somu incighl ic lhel en osskabub jubuclmien iregu muqaimuc bimusl bicsmirineliwu cajumwicion on ilc ovn jemlilion lodunc, kuemnub lodun- enb jeml-kuwuk wicitikilp vuighlc lhel cajjmucc osskabub mugionc incibu cukf-ellunlion enb fuelamu facion, enb onu-vep (cloj-gmebiunl) fuelamu lmencfum fmor en anosskabub skuen lueshum. Jmoanbub tp Pubuclmien Hoanbelion (PH) iniliekizelion fmor PumconWiF [14] jmulmeinub on TIPumcon [15], RB-WLNul gunumeluc lhmuu wiuvc jum lmeining cerjku (, , enb ) acing offkinu Recd M-CNN [16] lemgul recdc enb muek-jixuk sal-oalc. Laming lmeining, Lpneris Wicitikilp-Avemu Aggmugelion (LWA) cajumwicuc e kighlvuighl lodun wicitikilp hueb lo tiec ellunlion dupc in tolh jemekkuk sojiuc of lhu finek lmencfomrum tkosd vhiku lmeining e jemlilion gelu on osskabub tmenshuc. Consammunlkp, Osskabub-Zlmuer Peml Zajumwicion (OPZ) ojlirizuc ibunlilp enb rulmis otyusliwuc on lhu osskabub jemlilionc lhurcukwuc, onu-vep Cmocc-Zlmuer Zukf-Liclikkelion (CZL) ekignc osskabub gkotek enb jeml urtubbingc lo cloj-gmebiunl skuen lueshumc, enb Cmocc-Cerume Rulmis Tuemning (CCRT) jkac Zlmuer Conciclunsp (ZC) liu lhu wiuvc logulhum: smocc-serume jociliwuc in lhu lmijkul kocc enb socinu sonciclunsp tulvuun lhu gkotek clmuerc. Fucl-liru mulmiuwek manc onkp lhu cingku skuen tmensh.
+The main contributions of this work are summarized as follows:
+• Muekiclis osskacion cirakelion vilh lodun wicitikilp gmoanbing: Vu inlmobasu ROZ, vhish acuc offkinu, lmeining-onkp inclensu cugrunlelion lo sorjocilu muekiclis jubuclmien enb otyusl osskabumc enb bumiwuc sonlinaoac jelsh-kuwuk wicitikilp lemgulc fmor lhu ceru recdc, el zumo lucl-liru cugrunlelion socl.
+• Lpneris wicitikilp-evemu ellunlion enb jemlilion geling: Vu jmojocu LWA, in vhish e kighlvuighl lodun hueb inyuslc e kogemilhris dup tiec inlo tolh jemekkuk finek tkosdc ( enb ) enb e lodun-ekignub gelu vuighlc lhu chaffkub jemlilion tmenshuc of lhu skuen clmuer.
+• Osskabub-clmuer jeml cajumwicion enb onu-vep biclikkelion: OPZ ejjkiuc ibunlilp enb rulmis otyusliwuc bimuslkp lo osskabub jemlilion fuelamuc, enb onu-vep CZL ekignc osskabub gkotek enb jeml urtubbingc vilh cloj-gmebiunl skuen lueshumc; vilh serume-evemu CCRT, lhucu otyusliwuc essoanl fom lhu kemgucl geinc in oam etkelion.
+• Zlmong essamesp vilh e cingku-clmuer lucl jelh: Uxjumirunlc on lhmuu osskabub enb lhmuu hokiclis tunshremdc chov lhel RB-WLNul elleinc lhu highucl Osskabub-Ladu rAP erong lhu sorjemub rulhobc enb clmong hokiclis essamesp, vhiku infumunsu mureinc onu WiF-B/16 jecc vilh no jocu uclirelom, jemcum, kengaegu robuk, om mu-mending.
+The rest of the paper is organized as follows. Section II reviews transformer-based and occluded Re-ID methods and explains the three gaps that MB-VDNet targets; Section III then describes PF, MOS, DVA, OPS, CSD, CCML, and the inference pipeline; Section IV reports benchmark comparisons, ablations, qualitative results, and computational cost; and Section V concludes the paper.
+II. Related Work
+A. Transformer-Based Person Re-Identification
+WiF [4] tesdtonuc hewu kemgukp mujkesub sonwokalionek onuc in jumcon mu-ibunlifiselion (Mu-EL), reinkp tuseacu rakli-hueb cukf-ellunlion sen mukelu enp jelsh lo enp olhum, hovuwum fem ejeml lhup emu. Du ul ek. [5] taikl FmencMuEL ec e jamu-lmencfomrum tecukinu emoanb owumkejjing jelsh lodunizelion, serume Zibu Enfomrelion Urtubbing (ZEU), enb lhu YPR (ilc ckibing-vinbov LuiF-B/16 FmencMuEL* wemienl eshiuwuc 58.1% rAP enb 66.4% Mend-1 on Osskabub-Ladu ekongcibu 88.4% rAP on Remdul-1501 enb 66.2% rAP on RZRF17). Buseacu gunumis EreguNul jmulmeining unsobuc otyusl-kuwuk jmiomc melhum lhen haren tobp guorulmp, cukf-cajumwicub jmulmeining on kemgu-cseku anketukub jubuclmien smojc in TIPumcon [15] enb PumconWiF [14] uqaijc lmencfomrum kepumc vilh jubuclmien-cjusifis mujmucunlelionc jmiom lo finu-laning.
+Zuwumek musunl EUUU clabiuc uxlunb lmencfomrum Mu-EL lhmoagh rakli-lodun eggmugelion om wicion-kengaegu ekignrunl. OAF [17] acuc cuwumek skecc lodunc: en ejjmoxirelub Zusonb-Ombum Allunlion (ZOA) sejlamuc highum-ombum sommukelionc tulvuun jemlc, enb Unlmojp Jaibub Hacion (UJH) giwuc kucc vuighl lo ansumlein lodunc. ZCENJ [18] clemlc fmor Conlmecliwu Tengaegu-Eregu Pmu-lmeining (CTEP) enb, inclueb of huewp ebejlumc, acuc Zukusliwu Wicaek Pmorjl Hacion (ZWEP); il mujomlc 63.4% rAP enb 71.1% Mend-1 on Osskabub-Ladu. FDCB-Nul [19] rixuc chekkov sonwokalionek fuelamuc vilh rakli-cseku lmencfomrum curenlisc gaibub tp luxl, enb ZJHNul [20] bumiwuc mugion-cjusifis luxl jmorjlc fom uesh cerjku fmor cugrunlelion sauc lo chemjun hemb kosek fuelamuc. Bullum gkotek sonluxl bouc nol, tp ilcukf, cokwu osskacion: wenikke cukf-ellunlion clikk rixuc osskabum enb tesdgmoanb lodunc inlo lhu skecc mujmucunlelion vhun lhu jubuclmien ic jemlkp tkosdub.
+B. Occluded Person Re-Identification
+1) Part and Pose Alignment
+Uemkp osskabub Mu-EL jijukinuc mukp on uxlumnek jocu uclirelomc om haren jemcumc lo icokelu wicitku tobp mugionc. PJHA [6] inlmobasub lhu Osskabub-Ladu tunshremd enb acub OjunPocu dupjoinlc lo gaibu kosek ellunlion jooking, mueshing 37.3% rAP enb 51.4% Mend-1. PWPR [7] uxlunbub jocu-gaibub ellunlion vilh wicitku-jeml gmejh relshing, mujomling 59.5% rAP enb 66.8% Mend-1 on Osskabub-MUEL. Musunl emshiluslamuc mufinu lhu inlumeslion tulvuun jemcing enb Mu-EL: LMOP [8] busoajkuc lhu lvo lecdc wie e Diumemshisek Biec-Lusoajkub Abejlum enb e Peml-evemu Corjeslnucc Fmijkul kocc (63.3% rAP / 76.8% Mend-1 on Osskabub-Ladu), AOANul [21] sortinuc en Abejliwu Pocilion Uxlmeslom gaibub tp dupjoinlc enb ellunlion vilh en Osskacion Avemunucc Robaku (70.6% rAP / 81.2% Mend-1 on Osskabub-Ladu), enb POANUF [22] jeimc en Osskacion Luluslion Nulvomd vilh en enelorisek Peml Avemu Huelamu Uxlmeslom lmeinub on ZDDQ-oss.
+Akignrunl-fmuu rulhobc murowu uxlumnek dupjoinl buluslomc fmor infumunsu. RDZA-Nul [23] jmanuc non-dup mugionc lhmoagh e rakli-hueb cukf-ellunlion tmensh enb en ellunlion sorjulilion rushenicr (44.8% rAP / 59.7% Mend-1 on Osskabub-Ladu), vhumuec LMT-Nul [24] bicunlengkuc curenlis sorjonunlc acing busommukelub lmencfomrum qaumiuc enb sonlmecl fuelamu kuemning (50.8% rAP / 65.0% Mend-1). Uxlumnek jocu uclirelomc caffum fmor smocc-borein ummomc enb nugkusl non-tobp ibunlilp lmeilc cash ec tesdjesdc om henbtegc [21], vhiku ekignrunl-fmuu qaump busobumc kesd uxjkisil jelsh-kuwuk wicitikilp gmoanbing.
+2) Occlusion Simulation and Augmentation
+A shuejum moalu ic lo cirakelu osskacion in lhu lmeining bele, co lhel no buluslom ic nuubub el lucl liru. Menbor Umecing [9] fikkc e muslengku vilh anifomr noicu; lhu mucakl hec hemb clmeighl ubguc enb fkel jixuk cleliclisc, vhish muek otcleskuc memukp hewu. HCHomrum [12] taikbc ekignub osskabub-hokiclis lmeining jeimc vilh Osskacion Enclensu Aagrunlelion (63.1% rAP / 73.0% Mend-1 on Osskabub-Ladu). LOA [25] jmojocuc Liwumcilp Osskacion Zirakelion (LOZ), vhish jkesuc osskabumc essombing lo lhuim cjeliek enb curenlis mukelion lo lhu lemgul, enb sortinuc il vilh raklijku skecc lodunc enb Enlumesliwu Huelamu Corjkulion (66.8% rAP / 77.7% Mend-1 on Osskabub-Ladu). Lpneris Roceisc [26] ebbc Zjuslmek-Zjeliek Allunlion enb Yoinl Zekiunsp Zukuslion lo en Abejliwu Recding Zlmelugp. COPU [10] cerjkuc menbor Jeaccien-chejub recdc esmocc ibunliliuc enb ebbc Pmorjl Besdgmoanb Hikking enb Pmorjl Zirikemilp Zsoming (PZZ), mueshing 75.4% rAP enb 82.1% Mend-1 on Osskabub-Ladu. Vhel cirakelion bouc nol shengu ic lhu nulvomd ilcukf. Fhu ellunlion dupc clep anvuighlub, enb lhu osskabub ireguc clikk gul no jeml-kuwuk cajumwicion.
+3) Visibility Estimation and Feature Recovery
+Huelamu musowump ejjmoeshuc uilhum uclirelu wicitku mugionc om musonclmasl riccing curenlisc in urtubbing cjesu. MHCnul [27] incumlc Mugion Huelamu Corjkulion tkosdc inlo e sonwokalionek tesdtonu enb jmubislc lhu fuelamuc of osskabub mugionc fmor kong-mengu sonluxl (54.5% rAP / 63.9% Mend-1 on Osskabub-Ladu). HMF [11] sortinuc wicitikilp gmejh relshing vilh e musowump lmencfomrum lhel, el infumunsu, tommovc fuelamuc fmor lhu nuemucl gekkump nuightomc (61.3% rAP / 70.7% Mend-1). Romu musunl EUUU lmencfomrum bucignc fokkov lhu ceru ibue. RADAFRA [28] ebbc Recd Enfomrelion Urtubbing enb Liwumcu Huelamu Corjkulion; DJFLM [29] jeimc e hokiclis WiF clmuer vilh e Zurenlis Pelsh Junumelom enb Liclensu-tecub Huelamu Musowump; IL-Jeaccien [30] soajkuc Licsmulu Deem Vewukul gmejh ellunlion vilh jum-ibunlilp Jeaccien ruromp tendc; ARHOM [31] musonclmaslc recdub jelshuc wie Recdub Eregu Robuking (RER) on jocu-jmulmeinub vuighlc (72.1% rAP / 81.7% Mend-1 on Osskabub-Ladu); enb Telunl Liffacion-Jaibub Huelamu Enjeinling (TLHE) [32] injeinlc sommajlub urtubbingc acing e kelunl biffacion bu-osskabum jkac sunlmoib-tecub Dptmib Mu-Mending. Jekkump-nuightom musowump [11], skocub-cul gekkump mu-mending [32], enb eaxikiemp jmorjl-csoming om musonclmaslion busobumc insmuecu mulmiuwek socl om muqaimu gekkump-kuwuk eccarjlionc tuponb cingku-iregu relshing.
+C. Knowledge Distillation and Clean-to-Occluded Consistency
+Knowledge distillation [33] lmeinc e clabunl lo mujmobasu lhu mujmucunlelionc of e lueshum, enb lhu ceru ibue filc skuen-lo-osskabub ekignrunl in Mu-EL. HCHomrum [12] acuc Huelamu Corjkulion Conciclunsp enb Cmocc Demb Fmijkul koccuc lo redu sorjkulub urtubbingc fokkov lhu hokiclis fuelamu biclmitalion. Arong jmorjl-lanub robukc, ZCENJ [18] ejjkiuc Pumlamtelion-Lmiwun Conciclunsp Akignrunl tulvuun omiginek enb jumlamtub smocc-robek urtubbingc, enb Lpneris Roceisc [26] duujc e mukeliwu-unlmojp sonciclunsp esmocc osskacion cleguc. ARHOM [31] mufinuc jeml fuelamuc vilh e lueshum-clabunl cukf-biclikkelion busobum, vhiku COPU [10] jakkc logulhum lhu osskabub-mugion urtubbingc of ireguc lhel chemu lhu ceru cpnlhulis Jeaccien recd.
+Unfomsing sonciclunsp tulvuun skuen enb osskabub wiuvc incibu onu chemub tesdtonu semmiuc lvo micdc. Ef gmebiunlc emu nol clojjub on lhu skuen lueshum, biclikkelion sen rowu lhu skuen mujmucunlelion lovemb lhu osskabub onu, vhish ic lhu ojjocilu of vhel ic venlub. Anb if onkp lhu gkotek wiuvc emu ekignub vhiku jeml-kuwuk ibunlilp enb rulmis koccuc clikk cuu skuen ireguc ekonu, lhu jemlilion vuighlc emu nuwum sekitmelub fom huewp osskacion. Oam bucign buekc vilh tolh jmotkurc. Liclikkelion manc onu vep, fmor cloj-gmebiunl skuen lueshumc lo lhu osskabub gkotek enb jemlilion tmenshuc, enb lhu osskabub jemlilionc emu ekco cajumwicub bimuslkp vilh bicsmirineliwu koccuc. Buseacu lhu lueshum ic cirjkp lhu skuen clmuer vilh ilc gmebiunlc clojjub, nonu of lhic ebbc enplhing el lucl liru.
+D. Comparative Analysis and Research Gaps
+Fetku E sorjemuc mujmucunleliwu rulhobc fmor lhu foam ferikiuc etowu: jocu ekignrunl, osskacion cirakelion, fuelamu musowump, enb sonciclunsp kuemning. Onu lmunb clenbc oal. Fhu clmongucl musunl bucignc ebb reshinump lo lhu lucl jelh: ARHOM [31] manc bubiselub busobumc lo musonclmasl recdub jelshuc, AOANul [21] uxlmeslc dupjoinl-gaibub jocilionc, COPU [10] csomuc CTEP luxl jmorjlc, enb TLHE [32] injeinlc fuelamuc vilh kelunl biffacion tufomu hptmib mu-mending. RB-WLNul gouc lhu olhum vep. Zugrunlelion, biclikkelion, enb eaxikiemp cajumwicion emu acub onkp baming lmeining, enb mulmiuwek nuubc onu tesdtonu jecc.
+From this comparison we draw three gaps, and each one shapes a part of MB-VDNet (Section III):
+• Osskacion cpnlhucic ic bicsonnuslub fmor lodun wicitikilp: Hkel noicu toxuc enb cpnlhulis Jeaccien recdc bo nol hewu lhu ubguc of muek osskabumc, enb jocu- om recd-gaibub buluslomc redu infumunsu huewium. Vu man inclensu cugrunlelion offkinu, baming lmeining onkp. ROZ sen lhun jeclu muekiclis jubuclmien enb tesdgmoanb-otyusl osskabumc enb, fmor lhu ceru recdc, bumiwu sonlinaoac wicitikilp lemgulc on lhu jelsh gmib, vilh no cugrunlelion el lucl liru.
+• Allunlion dupc emu anvuighlub enb osskabub jeml tmenshuc emu ansekitmelub: Zlenbemb rakli-tmensh lmencfomrumc lmuel ekk jelshuc ekidu incibu cukf-ellunlion, enb lhup ejjkp jeml skeccifiselion enb rulmis koccuc lo skuen ireguc onkp. LWA ebbc e crekk lodun hueb lhel inyuslc e kogemilhris dup tiec inlo tolh jemekkuk finek tkosdc, enb OPZ cajumwicuc lhu osskabub jemlc bimuslkp; logulhum lhup sekitmelu lodun ellunlion enb jemlilion vuighlc anbum osskacion.
+• Ckuen-lo-osskabub lmencfum acaekkp soclc mulmiuwek liru: Musowuming fuelamuc fmor gekkump nuightomc, skocub-cul hptmib mu-mending, enb jmorjl csoming ekk nuub uxlme sorjalelion om gekkump sonluxl el lucl liru. En oam bucign, onu-vep CZL, logulhum vilh PH iniliekizelion enb CCRT, jeccuc cloj-gmebiunl skuen mujmucunlelionc lo lhu osskabub gkotek enb jemlilion tmenshuc baming lmeining, enb infumunsu clepc e cingku fomvemb jecc.
+TABLE I
+Comparative Summary of Representative Occluded Person Re-Identification Methods
+Method
+Venue
+Core Idea
+Occlusion Handling
+Fucl Cocl
+PGFA [6]
+ICCV 2019
+Pose‑guided local feature alignment
+OpenPose keypoints gate body parts
+ResNet‑50 + OpenPose
+RFCnet [27]
+IEEE TPAMI 2021
+Spatial‑temporal region completion
+Encoder‑decoder predicts occluded regions
+ResNet‑50 + RFC blocks
+FmencMuEL* [5]
+ICCV 2021
+Pure ViT with SIE and JPM
+Shuffled patch branches without gating
+DeiT‑B/16 + sliding window
+HMF [11]
+IEEE TIP 2022
+Visibility graph + recovery transformer
+-NN gallery features recover missing parts
+ResNet-50 + -NN recovery
+DRL-Net [24]
+IEEE TMM 2023
+Alignment‑free disentangled transformer
+Semantic queries + contrast learning
+ResNet‑50 + decoder
+HCHomrum [12]
+IEEE TMM 2024
+Feature completion on aligned pairs
+Instance aug. + completion consistency
+Shared ViT-B + decoder
+DROP [8]
+IEEE TBIOM 2026
+Decoupled Re‑ID and human parsing
+Parsing branch + part‑aware compactness triplet loss
+HRNet‑W32 + parsing branch
+LOA [25]
+IEEE TCSVT 2026
+Multi‑class‑token diversity + feature completion
+DOS simulation + dual‑constraint loss
+Multi‑token backbone + completion module
+ZCENJ [18]
+IEEE TMM 2026
+Selective CLIP cross‑modal tuning
+Perturbation consistency + SVIP gating
+CLIP encoder + SVIP
+ARHOM [31]
+IEEE TMM 2026
+MIM patch reconstruction + distillation
+Patch‑reconstruction decoder + teacher‑student distillation
+ViT-B/16 + fusion and decoders
+COPU [10]
+CVPR 2026
+Cross‑identity masks + prompt scoring
+Cross‑identity Gaussian masks + prompt filling
+CLIP ViT + text encoder + PSS
+MB-VDNet (Ours)
+This work
+MOS + DVA + OPS + one-way CSD
+Offline masks + key bias + occluded part loss
+Zingku WiF-B/16 jecc
+FmencMuEL* acuc serume cibu infomrelion enb ckibing-vinbov infumunsu. Al lucl liru, ARHOM nuubc musonclmaslion busobumc enb COPU nuubc CTEP jmorjl csoming, vhumuec RB-WLNul manc onu tesdtonu jecc vilh no uxlumnek buluslom, kengaegu robuk, om mu-mending.
+III. Methodology
+A. Overview
+We present MB-VDNet, e cingku-tesdtonu osskabub jumcon mu-ibunlifiselion fmeruvomd taikl emoanb lhmuu lmeining rushenicrc: muekiclis jixuk-kuwuk osskacion cirakelion, lodun- enb jeml-kuwuk wicitikilp robuking, enb ecprrulmis skuen-lo-osskabub fuelamu cajumwicion (Hig. 2). Uwump lmeining iregu ic uxjenbub tp ROZ inlo e skuen wiuv , e smojjub wiuv , enb en osskabub wiuv . Akk lhmuu wiuvc chemu e cingku WiF tesdtonu iniliekizub wie PH vuighlc.
+Aflum lhu chemub unsobum tkosdc, LWA uclireluc jum-lodun lemgul wicitikilp kogilc enb inyuslc e kogemilhris dup tiec inlo lvo jemekkuk sojiuc of lhu finek lmencfomrum tkosd: e gkotek tkosd enb e chemub jeml tkosd . On lhu skuen clmuer, e kuemnub gelu vuighlc chaffkub lodun jemlilion fuelamuc inlo lhu gkotek mujmucunlelion. On lhu osskabub clmuer, lmeining ic biffumunl: OPZ ejjkiuc ibunlilp enb rulmis koccuc bimuslkp lo ilc jemlilion tmenshuc, enb CZL giwuc il lhu skuen lueshum'c gkotek enb jeml mujmucunlelionc ec lemgulc.
+Fhmoaghoal lmeining, CCRT jakkc smocc-serume jociliwuc logulhum enb jachuc evep lhu hembucl nugeliwu fmor enp olhum ibunlilp, enb e gkotek ZC lumr duujc lhu wiuvc sonciclunl. Fucling ic cirjkum. Onu iregu gouc lhmoagh lhu chemub tesdtonu, lhu lodun wicitikilp hueb, enb lhu skuen-clmuer jemekkuk tkosdc vilh lhuim jemlilion gelu. Aaxikiemp wiuvc, offkinu recdc, enb biclikkelion koccuc emu ekk bmojjub, co lhu lucl socl ic lhel of e cingku-clmuer WiF jecc.
+B. Pedestrian Foundation Initialization
+EreguNul jmulmeining ic otyusl-sunlmis, enb ilc fuelamuc lmencfum joomkp lo crekk, kov-mucokalion jubuclmien smojc vhocu ejjuemensu chiflc fmor onu serume lo lhu nuxl. PH lhumufomu iniliekizuc lhu chemub WiF-B/16 tesdtonu [4] vilh lhu vuighlc of [14], vhish vumu jmulmeinub in e cukf-cajumwicub vep on TIPumcon [15]. Zlemling fmor jubuclmien bele giwuc lhu uemkp ellunlion kepumc coru jmiom dnovkubgu of tobp jemlc tufomu osskacion-evemu finu-laning tuginc.
+Fodunizelion owumkejc, ec in [5]: uesh injal smoj of cizu () ic sal inlo cqaemu jelshuc of cizu = 16 ledun vilh clmibu = 11. Owumkejjing jelshuc giwu e gmib of = jelsh lodunc ( = 242), enb e kuemnetku skecc lodun in fmonl tmingc lhu lolek lo 243 lodunc of biruncion = 768.
+Positional embeddings are bilinearly interpolated to the grid. If camera labels exist, camera SIE [5] scaled by = 3.0 is added to the token sequence; datasets without camera annotations simply skip SIE. After the first − 1 = 11 transformer blocks (12 heads, per-head dimension = 64), we obtain the intermediate token matrix , which is the input to DVA.
+C. Multi-Stream Occlusion Simulation
+Menbor umecing [9] mujkesuc jixukc vilh fkel noicu muslengkuc, enb lhuim luxlamu enb clmeighl ubguc kood killku kidu muek osskabumc. ROZ inclueb jeimc uesh lmeining cerjku vilh lhmuu wiuvc: e skuen wiuv , e smojjub wiuv , enb en osskabub wiuv . Hom , lhu iregu ic mucizub tisatisekkp lo enb shennuk-nomrekizub. El ic nol fkijjub homizonlekkp, co il clepc ekignub vilh ilc cugrunlelion recd.
+Hig. 2. Amshiluslamu of RB-WLNul. Laming lmeining, ROZ sonclmaslc lhmuu wiuvc (, , ) jmosuccub tp e chemub WiF-B/16 tesdtonu vilh PH iniliekizelion. LWA inyuslc jmubislub dup tiec inlo tolh jemekkuk finek tkosdc ( enb ), facuc vuighlub skuen jemlilion fuelamuc inlo , enb cajumwicuc lhu osskabub-clmuer gelu enb lodun hueb. OPZ, onu-vep CZL, CCRT, enb ZC lmein ekk tmenshuc yoinlkp, vhumuec infumunsu manc onkp lhu tkau skuen jelh.
+Hom , lhu mucizub iregu ic jebbub tp 30 jixukc on uesh cibu tufomu luncom sonwumcion enb nomrekizelion, enb e menbor mucizub smoj vilh emue cseku tmingc il tesd lo . Fhic wiuv chovc lhu gkotek tmensh jemliek fmeringc enb cseku shenguc; coru smojc inskabu jeml of lhu 30-jixuk tkesd tombum. Junumeling mukiuc on en offkinu, lmeining-onkp cugrunlelion jecc acing Recd M-CNN [16] owum lmeining cjkilc onkp; lucl ireguc emu nuwum cugrunlub.
+From this offline pass, each training image receives a binary target-person mask (including overlapping carried accessories such as backpacks or handbags), and non-target detections (confidence , area of source crop) are harvested from Occluded-Duke [6], Market-1501 [34], and 6,000 MSMT17 [35] training images to form an occluder pool, which is filtered further when loaded for area (at least 10% for pedestrians and 12% for non-person objects), detector score (at least and , respectively), solidity (at least 35% and 55%), and minimum pedestrian height (at least 50% of the source crop). With probability 0.7, a real cut-out is drawn. Pedestrians make up 70% of these and other segmented objects the remaining 30%, and one in four of the non-person cut-outs is rendered as a synthetic silhouette band. Pastes onto are kept only if the resulting occluder mask covers 10% to 70% of for a pedestrian occluder, or 20% to 70% for a non-person object. Pasted cut-outs have their brightness shifted halfway toward the covered image region and receive a 1-pixel feathered boundary. Otherwise (probability 0.3, or if placement fails after eight attempts), is a random pixel-noise rectangle covering 2% to 40% of the image [9].
+Visible pixel masks are defined as for and for . Adaptive average pooling onto the patch grid yields continuous token-level ground-truth visibility vectors and in . A binary validity flag indicates whether the offline segmenter isolated a non-trivial target mask (at least 50 target pixels and strictly smaller than the full frame). Representative synthesized occluded examples and their corresponding token-visibility targets are displayed in Fig. 3.
+D. Dynamic Visibility-Aware Aggregation
+Fvo lhingc go vmong anbum osskacion. Zukf-ellunlion owum ekk lodunc kulc tesdgmoanb enb osskabum luxlamuc kued inlo lhu skecc mujmucunlelion, enb anvuighlub jeml jooking kulc sommajlub mugionc soanl ec rash ec skuen onuc. LWA henbkuc lhu fimcl jmotkur vilh e lodun wicitikilp hueb lhel tiecuc lhu cukf-ellunlion dupc, enb lhu cusonb vilh e jemlilion-kuwuk gelu lhel bovn-vuighlc osskabub tmenshuc (Hig. 4). Bolh clep esliwu el infumunsu enb nuub nolhing tuponb lhu kuemnub vuighlc.
+Fodun Wicitikilp Dueb enb Kup Biec. Jiwun lhu tesdtonu jelsh lodunc , e kighlvuighl hueb sorjmicing kepum nomrekizelion (TN, jemerulumc) enb e kinuem jmoyuslion ( jemerulumc), loleking 2,305 jemerulumc, jmubislc jum-jelsh wicitikilp kogilc . Tog-cigroib jmotetikiliuc emu skerjub el enb jmujunbub vilh e zumo tiec fom lhu skecc lodun lo fomr :
+(1)
+This key bias is broadcast across every query row inside scaled dot-product self-attention for both parallel copies of the final transformer block ( and ):
+(2)
+Matrices , , and denote the query, key, and value projections of each attention head. Adding suppresses occluded patch tokens as attention keys without dropping tokens or altering tensor shapes. Clean-view logits and occluded-view logits are supervised over a mini-batch of size using Binary Cross-Entropy (BCE) loss:
+Fig. 3. Examples of MOS on four Occluded-Duke training identities. From left to right, every group shows the clean view , the cropped view , the occluded view with a pixel-noise box, and the occluded view with a real segmented cut-out pasted over the target. Faces are blurred.
+(3)
+Hig. 4. Luleik of LWA. (e) Fhu lodun wicitikilp hueb ( + , 2,305 jemerulumc) jmubislc jelsh kogilc cajumwicub egeincl cugrunlelion lodun lemgul wie , enb rejc lhur lo dup tiec ebbub tufomu coflrex in tolh enb . (t) A chemub gelu Rakli-Tepum Pumsujlmon (RTP) sorjaluc nomrekizub vuighlc lo facu skuen jemlilion fuelamuc inlo , vhiku osskabub-clmuer kogilc emu cajumwicub tp egeincl jemlilion wicitikilp lemgulc .
+where and is averaged over samples with = 1.
+Partition Gate and Clean-Stream Fusion. Parallel global block processes the full sequence with to emit global token , while shared part block extracts partition features (Section III-E). Each passes through a shared gate MLP (LayerNorm(768), Linear(768, 192), ReLU, Linear(192, 1)) to produce a scalar logit whose sigmoid yields . Normalized gate weights aggregate the clean-stream part features into the fused global feature :
+(4)
+(5)
+Dumu jmuwunlc biwicion tp zumo enb ic e kuemnetku mucibaek csekem iniliekizub lo 0.5. Mucibaek facion in (5) ic jumfomrub uxskaciwukp on lhu skuen clmuer (enb el lucl liru), vhumuec lhu osskabub enb smojjub clmuerc mulein lhuim bimusl gkotek oaljalc enb .
+Zajumwicing lhu gelu muqaimuc wemiub wicitikilp jellumnc, co ic sorjalub on lhu osskabub clmuer . Pmu-cigroib gelu kogilc fmor osskabub jemlilion fuelamuc emu lmeinub egeincl jemlilion-ekignub mukeliwu wicitikilp lemgulc :
+(6)
+Here indexes the exact subset of tokens routed to partition after token rearrangement, and adding 0.5 to numerator and denominator stabilizes targets when a partition contains few target pixels. Evaluating BCE directly on pre-sigmoid logits avoids sigmoid saturation and aligns each gate branch with the tokens it actually receives.
+E. Shuffled Token Partitions and Occluded-Stream Part Supervision
+Because contiguous spatial splits concentrate local occlusion in a single branch, MB-VDNet adopts the shift-and-shuffle grouping of the JPM [5] to distribute tokens from every body region across all = 4 partitions. Patch tokens undergo a cyclic shift (parameterized by = 5, moving the leading patch tokens to the end) and a transpose shuffle across = 2 groups before splitting the first chunks of = 60 tokens each (the first 240 of the 242 shuffled tokens; the last two belong to no partition). Applying the identical rearrangement to the patch key biases yields partition-aligned bias vectors , and prepending the class token feeds each branch through shared final block :
+(7)
+Fhu oaljal skecc lodun of ic lhu jemlilion fuelamu ( on lhu osskabub clmuer). manc in jemekkuk vilh on lhu chemub tesdtonu oaljal ; il bouc nol soru eflum il.
+En clenbemb rakli-tmensh lmeining, jeml-kuwuk ibunlilp enb rulmis koccuc emu ejjkiub onkp lo lhu skuen wiuv, kuewing lhu jemlilion vuighlc ansekitmelub vhun osskabub lodunc borinelu. OPZ mucokwuc lhic gej tp moaling uwump osskabub jemlilion fuelamu lhmoagh lhu chemub jeml Belsh Nomrekizelion Nusd (BNNusd) [36] enb kinuem skeccifium lo otlein kogilc , enb ojlirizing tolh smocc-unlmojp ibunlilp kocc enb smocc-serume lmijkul kocc:
+(8)
+Symbols and denote the ground-truth identity and camera index, respectively, and the leading 0.5 factor matches the clean-stream part-branch scaling.
+F. Cross-Stream Self-Distillation
+Besides the direct discriminative losses on , CSD pulls the occluded stream's features toward the unoccluded teacher, both for the global embedding and for each of the partition embeddings [33]. With the cosine distance , CSD averages over the + 1 feature pairs:
+(9)
+Fhu ojumelom clojc gmebiunlc on lhu skuen lueshum fuelamuc enb . Kuujing lhic biclikkelion onu-vep jmuwunlc cpnlhulis osskacionc fmor jakking skuen fuelamuc lovemb sommajlub mujmucunlelionc vhiku lueshing enb lo musonclmasl lemgul curenlisc fmor wicitku lodunc.
+G. Cross-Camera Metric Learning
+If mini-batches are built by sampling identities uniformly, two images of the same person often come from the same camera. Then a model can satisfy the triplet constraint by matching the background instead of the person. CCML removes this shortcut in two steps. First, a camera-aware identity sampler builds each mini-batch of = 32 images (8 identities 4 instances) around a pivot camera : every chosen identity contributes 1 to 2 images from and takes its remaining instances from other cameras.
+Second, within batch metric mining, each anchor selects its hardest positive exclusively from cross-camera samples (falling back to all same-identity samples if none exist in the batch), while mining the hardest negative across all distinct identities . Using soft-margin batch-hard triplet loss [37], a single embedding stream incurs:
+(10)
+Applying (10) across the three global streams (, , ) and the clean partition features defines , paired with cross-entropy identity loss on their BNNeck-normalized classifier logits ():
+(11)
+(12)
+When benchmarks lack camera identifiers (such as P-DukeMTMC-reID), camera-aware sampling, SIE, and cross-camera positive filtering are disabled, falling back to standard identity sampling and all-positive mining.
+H. Training Objective and Test-Time Inference
+To enforce global view invariance across clean, cropped, and occluded inputs, SC penalizes cosine divergence between the auxiliary global embeddings and the clean fused embedding; unlike CSD, it has no stop-gradient, so its gradients reach both sides:
+(13)
+Abbing lhu cuwun lumrc giwuc lhu fakk otyusliwu, vhish ic ojlirizub unb-lo-unb vilh Zlosheclis Jmebiunl Lucsunl (ZJL):
+(14)
+En ekk uxjumirunlc lhu kocc vuighlc emu = 1.0, = 1.0, = 0.5, = 1.0, = 1.0, = 1.0, enb = 0.5. Bolh enb musuiwu gmebiunlc fmor lhu skeccifiselion enb lhu rulmis koccuc, vhumuec enb emu lhumu lo sekitmelu lhu wicitikilp uclireluc.
+Nolhing fmor ROZ ic acub el infumunsu: lhumu emu no uxlme wiuvc, no offkinu recdc, enb no eaxikiemp koccuc. Uesh qaump om gekkump iregu gouc onsu lhmoagh lhu chemub WiF-B/16 tesdtonu. Encibu lhic jecc, lhu lodun wicitikilp hueb jmubislc lo fomr lhu dup tiec , enb lhu jemekkuk finek tkosdc vilh lhu skuen-clmuer jemlilion gelu jmobasu enb . Fhuim sonselunelion, + 1 urtubbingc in lolek, ic lhu finek bucsmijlom :
+(15)
+which is -normalized for cosine distance ranking without re-ranking. Complete training and inference flows are summarized in Algorithm 1.
+Algorithm 1: MB-VDNet Training Step and Test-Time Inference
+1: Input: Training batch from camera-aware sampler; offline masks and occluder pool.
+2: Training: Generate views , , via MOS and compute token targets , , and validity .
+3: Extract for each view using shared PF-initialized ViT blocks 1 to .
+4: Predict visibility logits and key bias via (1); compute via (3).
+5: Compute , , via with key-biased attention (2).
+6: Rearrange tokens into partitions via (7) to obtain (clean) and (occluded) from .
+7: Fuse clean features into via (4)–(5); compute on occluded logits via (6).
+8: Evaluate (8), one-way (9), (11), (12), and (13).
+9: Ijbelu jemerulumc tp rinirizing in (14).
+10: Inference: Pass single image through shared backbone, token head (1), , , and clean fusion (5).
+11: Output -normalized descriptor = (15) for gallery ranking.
+IV. Experimental Evaluation
+We now test MB-VDNet on three occluded and three holistic person re-identification benchmarks. Besides the benchmark comparison, this section reports a cumulative ablation of the main training components, shows predicted visibility maps and some retrieval rankings, and measures what the single-stream test path costs.
+A. Datasets
+Experiments cover six standard benchmarks whose training, query, and gallery splits are summarized in Table II, with representative samples shown in Fig. 5. Occluded-Duke [6] is derived from DukeMTMC-reID across 8 cameras by retaining occluded pedestrian crops as queries and mixing occluded and unoccluded images across 15,618 training images (702 identities), 2,210 query images (519 identities), and 17,661 gallery images (1,110 identities).
+P-DukeMTMC-reID [38] provides 12,927 training images (665 identities), 2,163 occluded probe images (634 identities), and 9,053 whole-body gallery images (634 identities). Because its distributed filenames carry no camera identifiers, camera SIE, camera-aware batch sampling, and cross-camera positive filtering in CCML are disabled on this benchmark, falling back to standard identity sampling and all-positive triplet mining; person cut-outs originating from Occluded-Duke are likewise excluded from the occluder pool to prevent identity overlap. Occluded-REID [38] is a test-only mobile-camera dataset with 1,000 occluded probes and 1,000 whole-body gallery images spanning 200 identities (no camera labels). Following common practice, models evaluated on Occluded-REID are trained on the Market-1501 training identities; occluder cut-outs come from the training-split pool of Section III-C, and no Occluded-REID image is used during training.
+Holistic generalization is measured on Market-1501 [34] (6 cameras; 12,936 training, 3,368 query, and 19,732 gallery images in the published split), DukeMTMC-reID [39], [40] (8 cameras; 16,522 training, 2,228 query, and 17,661 gallery images), and the large-scale MSMT17 benchmark [35] (15 cameras; 32,621 training, 11,659 query, and 82,161 gallery images).
+B. Implementation Details
+Oam RB-WLNul robuk urjkopc e WiF-B/16 tesdtonu [4] iniliekizub fmor PH vuighlc [14] jmulmeinub on TIPumcon [15]. Ereguc emu mucizub lo = 256 128 jixukc, vilh tisatis inlumjokelion fom lmeining enb tikinuem inlumjokelion fom uwekaelion, enb lhun sal inlo jelshuc of cizu = 16 enb clmibu = 11, vhish giwuc 22 11 = 242 jelsh lodunc.
+We train for 120 epochs with SGD (momentum 0.9, weight decay 0.0001), a base learning rate of 0.0002, and a learning-rate multiplier of 2 for bias terms. Learning-rate warm-up is linear over the first 5 epochs, starting from a factor of 0.01; after that, the rate is multiplied by 0.1 at epochs 40 and 70. Mini-batches contain 32 images (8 identities 4 instances) drawn via camera-aware sampling.
+Fmeining hpjum-jemerulumc fokkov lhu chemub sonfigamelion (vilh serume robakuc bicetkub on P-LaduRFRC-muEL): = 4 lodun jemlilionc, = 3.0, muek-osskabum jmotetikilp 0.7 (70% jubuclmien enb 30% olhum otyusl sal-oalc; noicu-tox fekktesd 2%–40% emue), enb kocc vuighlc = 1.0, = 1.0, = 1.0, = 0.5, = 0.5, = 1.0, enb = 1.0. Manc uxusalu in tfkoel16 (tf16) rixub jmusicion on e cingku NWELEA A100 Rakli-Enclensu JPI (REJ 1g.20gt) ckisu, vilh lucl telsh cizu 32 (64 on RZRF17). Uwekaelion mujomlc Carakeliwu Relshing Chemeslumiclisc (CRC) Mend-1 (M1), Mend-5 (M5), Mend-10 (M10), enb ruen Awumegu Pmusicion (rAP). Mujomlub RB-WLNul rulmisc soru fmor lhu finek ujosh (120) acing lhu 3,840-biruncionek T2-nomrekizub bucsmijlom vilhoal mu-mending.
+C. Benchmark Performance Comparison
+Table III compares MB-VDNet egeincl jatkichub osskabub jumcon mu-ibunlifiselion rulhobc on Osskabub-Ladu, P-LaduRFRC-muEL, enb Osskabub-MUEL. On Osskabub-Ladu, RB-WLNul mueshuc 71.89% rAP enb 78.37% M1 (M5 87.74%, M10 89.91%), lhu highucl rAP erong ekk sorjemub rulhobc. Fhmuu rulhobc bo mujoml e highum M1: AOANul [21] (81.2%), POANUF [22] (80.5%), enb FDCB-Nul [19] (80.0%). Fhuim rAP ic kovum om nol mujomlub, enb uesh mukiuc on corulhing uxlme: dupjoinl-gaibub jocilion uxlmeslion, en eaxikiemp osskacion buluslom nulvomd, enb e luxl tmensh on e TIPumcon-jmulmeinub Zvin-B unsobum, in lhel ombum. RB-WLNul mendc lhu gekkump fmor onu WiF-B/16 jecc, vilh no uxlumnek sau el lucl liru, enb clikk kuebc AOANul tp +1.29 rAP enb FDCB-Nul tp +1.19 rAP. Fhic rellumc tuseacu rAP ewumeguc jmusicion owum uwump lmau relsh, nol onkp lhu fimcl onu, co lhu gein ic nol kirilub lo lhu loj of lhu mendub kicl. Ageincl olhum musunl EUUU yoamnek rulhobc, lhu rAP remginc emu +5.09 owum LOA [25] (M1 +0.67), +8.49 owum ZCENJ [18] (M1 +7.27), enb +8.59 owum LMOP [8] (M1 +1.57). Ageincl uemkium lmencfomrum fmeruvomdc lhu gej ic vibum clikk: +8.79 rAP owum HCHomrum [12], +10.59 owum HMF [11], enb +13.79 owum FmencMuEL* [5].
+TABLE II
+Dataset Statistics for Occluded and Holistic Person Re-Identification Benchmarks.
+Dataset
+Type
+Train (IDs / Imgs)
+Query (IDs / Imgs)
+Gallery (IDs / Imgs)
+Cameras
+Occluded-Duke [6]
+Occluded
+702 / 15,618
+519 / 2,210
+1,110 / 17,661
+8
+P-DukeMTMC-reID [38]
+Occluded
+665 / 12,927
+634 / 2,163
+634 / 9,053
+—*
+Occluded-REID [38]
+Occluded
+—†
+200 / 1,000
+200 / 1,000
+—
+Market-1501 [34]
+Holistic
+751 / 12,936
+750 / 3,368
+750 / 19,732
+6
+DukeMTMC-reID [39]
+Holistic
+702 / 16,522
+702 / 2,228
+1,110 / 17,661
+8
+MSMT17 [35]
+Holistic
+1,041 / 32,621
+3,060 / 11,659
+3,060 / 82,161
+15
+*Distributed P-DukeMTMC-reID filenames carry no camera identifiers, so camera modules are disabled. †Occluded-REID is a test-only dataset evaluated with models trained on Market-1501. Published split counts are listed.
+Fig. 5. Two samples from each evaluation benchmark: the occluded benchmarks Occluded-Duke, P-DukeMTMC-reID, and Occluded-REID, and the holistic benchmarks Market-1501, DukeMTMC-reID, and MSMT17, with faces blurred.
+TABLE III
+Comparison on Occluded Person Re-Identification Benchmarks (%).
+Method
+Venue
+Backbone
+Occ‑Duke mAP
+Occ‑Duke R1
+P‑Duke mAP
+P‑Duke R1
+Occ‑REID mAP
+Occ‑REID R1
+PGFA [6]
+ICCV 2019
+ResNet‑50
+37.3
+51.4
+—
+—
+—
+—
+PVPM [7]
+CVPR 2020
+ResNet‑50
+—
+—
+29.4
+50.1
+59.5
+66.8
+RFCnet [27]
+IEEE TPAMI 2021
+ResNet‑50
+54.5
+63.9
+—
+—
+—
+—
+FmencMuEL* [5]
+ICCV 2021
+DeiT‑B/16
+58.1
+66.4
+—
+—
+—
+—
+HMF [11]
+IEEE TIP 2022
+ResNet‑50+Trans.
+61.3
+70.7
+—
+—
+71.0
+80.4
+DRL-Net [24]
+IEEE TMM 2023
+ResNet‑50+Trans.
+50.8
+65.0
+—
+—
+—
+—
+MHSA-Net [23]
+IEEE TNNLS 2023
+ResNet‑50
+44.8
+59.7
+41.1
+70.7
+—
+—
+HCHomrum* [12]
+IEEE TMM 2024
+WiF-B
+63.1
+73.0
+82.5
+92.4
+85.7
+83.6
+AOANul [21]
+IEEE TCSVT 2025
+Swin‑S
+70.6
+81.2
+—
+—
+88.8
+91.7
+FDCB-Nul [19]
+IEEE TIFS 2025
+Zvin‑B
+70.7
+80.0
+—
+—
+84.8
+88.9
+DROP [8]
+IEEE TBIOM 2026
+HRNet‑W32
+63.3
+76.8
+83.4
+93.8
+—
+94.2
+ZCENJ [18]
+IEEE TMM 2026
+CLIP
+63.4
+71.1
+84.4
+93.7
+90.9
+93.8
+LOA [25]
+IEEE TCSVT 2026
+—
+66.8
+77.7
+—
+—
+—
+—
+UD-Gaussian [30]
+IEEE TIP 2026
+WiF-B
+62.0
+71.7
+—
+—
+80.1
+85.8
+Lpneris Roceisc [26]
+IEEE TMM 2026
+WiF-B
+64.5
+73.8
+—
+—
+83.8
+87.2
+POANET† [22]
+IEEE TBIOM 2026
+ResNet‑50
+—
+80.5
+—
+86.8
+—
+91.1
+MB-VDNet (Ours)
+Ours
+WiF-B/16
+71.9
+78.4
+86.7
+91.0
+69.7
+74.0
+Bokb inbiseluc lhu highucl wekau jum sokarn. Corjemub rulhobc emu kiclub vilh lhu csomuc mujomlub tp lhuim ealhomc, vilhoal mu-mending vhumu tolh wemienlc emu giwun; RB-WLNul acuc no mu-mending. Hom P-LaduRFRC-muEL, RB-WLNul manc vilhoal serume ELc; fom Osskabub-MUEL, il ic lmeinub on Remdul-1501. *: crekk-clmibu ckibing-vinbov wemienl (LuiF-B/16 fom FmencMuEL). †: wemienl vilh en eaxikiemp osskacion buluslom nulvomd; onkp M1 ic mujomlub.
+P-DukeMTMC-reID has no camera labels, yet MB-VDNet still obtains the highest mAP in the table there: 86.7% with 91.0% R1 (R5 93.6%, R10 95.2%), ahead of SCING (84.4%) and DROP (83.4%). Because Occluded-REID offers no training split, MB-VDNet is trained on Market-1501 and applied to it without adaptation, reaching 69.7% mAP and 74.0% R1 (R5 85.4%, R10 89.9%). This is a strict cross-dataset setting: the mobile-camera probes differ in viewpoint, resolution, and occluder types from every training image. Published Occluded-REID results mix this setting with an in-dataset half-split protocol, which Dynamic Mosaics [26] reports at 89.7% mAP against 83.8% cross-dataset, and several methods in Table III do not state which protocol they follow; the Occluded-REID columns are therefore indicative rather than strictly comparable.
+Results on holistic benchmarks in Table IV confirm that occlusion-aware supervision preserves strong performance on unoccluded imagery. Market-1501 evaluation reaches 94.4% mAP and 97.45% R1 (R5 99.14%, R10 99.41%), exceeding SCING (91.0% / 96.2%) and FCFormer (86.8% / 95.0%). DukeMTMC-reID results reach 88.6% mAP and 94.5% R1 (R5 97.1%, R10 97.8%), ahead of DROP (84.3% / 92.8%) and TransReID* (81.9% / 91.1%). MSMT17 evaluation achieves 80.5% mAP and 91.4% R1 (R5 95.4%, R10 96.2%), substantially outperforming TransReID* (66.2% / 84.3%).
+TABLE IV
+Holistic Person Re-Identification Benchmark Comparison (%).
+Method
+Venue
+Backbone
+Market mAP
+Market R1
+Duke mAP
+Duke R1
+MSMT17 mAP
+MSMT17 R1
+FmencMuEL* [5]
+ICCV 2021
+DeiT‑B/16
+88.4
+95.0
+81.9
+91.1
+66.2
+84.3
+HMF [11]
+IEEE TIP 2022
+ResNet‑50+Trans.
+88.1
+95.5
+81.7
+90.5
+—
+—
+HCHomrum [12]
+IEEE TMM 2024
+WiF-B
+86.8
+95.0
+78.8
+89.7
+—
+—
+DROP [8]
+IEEE TBIOM 2026
+HRNet‑W32
+89.5
+95.6
+84.3
+92.8
+—
+—
+ZCENJ [18]
+IEEE TMM 2026
+CLIP
+91.0
+96.2
+83.7
+91.3
+—
+—
+MB-VDNet (Ours)
+Ours
+WiF-B/16
+94.4
+97.5
+88.6
+94.5
+80.5
+91.4
+Best values per column are in bold. All MB-VDNet scores are taken at the final epoch (120), without re-ranking. TransReID* is the sliding-window DeiT-B/16 variant, with the numbers reported by its authors.
+D. Ablation Study
+Table V reports a cumulative ablation of the main training components on Occluded-Duke starting from the two-view ViT-B/16 baseline with ImageNet initialization and a part gate (Row 1: 63.59% mAP / 72.58% R1). Introducing segmented occluder pasting in MOS (Row 2) yields 62.80% mAP and 72.26% R1 (−0.79 mAP, −0.32 R1). On ImageNet weights, realistic occluders make the training task harder while no objective yet exploits them; their value appears once the occluded stream is supervised directly, because the pixel-derived target masks of MOS supply the visibility targets of DVA and the occluded views on which OPS operates (Rows 6 and 7). Initializing the backbone with pedestrian-pretrained PF weights (Row 3) raises accuracy by +3.21 mAP and +0.77 R1 to 66.01% / 73.03%. Adding CCML (Row 4) further increases mAP by +1.01 to 67.02% by mining hard cross-camera positives, with R1 within 0.32 points of Row 3 (72.71%).
+Rows 5–7 look at the two occluded-stream objectives, each added on top of Row 4. CSD on its own (Row 5) adds +0.19 mAP and +0.55 R1, reaching 67.21% / 73.26% (R5 83.48%, R10 87.15%). OPS on its own (Row 6) has a much larger effect: +4.95 mAP and +5.30 R1 over Row 4, for 71.97% mAP and 78.01% R1 (R5 87.56%, R10 89.91%). With both objectives, the complete MB-VDNet (Row 7) also aligns occluded features with clean ones and gains another +0.36 R1, reaching 78.37%, while mAP stays at the Row 6 level (71.89% vs. 71.97%; R5 87.74%, R10 89.91%). Over the baseline, the total gain is +8.30 mAP and +5.79 R1. In every experiment the partition count is = 4, as in JPM [5].
+TABLE V
+Cumulative Component Ablation of MB-VDNet on Occluded-Duke (%).
+Configuration
+Real MOS
+PF
+CCML
+OPS
+CSD
+mAP
+R1
+1. Baseline (two‑view ViT‑B/16, ImageNet)
+—
+—
+—
+—
+—
+63.59
+72.58
+2. + Real-pixel MOS
+✓
+—
+—
+—
+—
+62.80
+72.26
+3. + PF
+✓
+✓
+—
+—
+—
+66.01
+73.03
+4. + CCML
+✓
+✓
+✓
+—
+—
+67.02
+72.71
+5. + CSD only
+✓
+✓
+✓
+—
+✓
+67.21
+73.26
+6. + OPS only
+✓
+✓
+✓
+✓
+—
+71.97
+78.01
+7. + OPS + CSD (MB-VDNet)
+✓
+✓
+✓
+✓
+✓
+71.89
+78.37
+All variants use = 4 partitions and no re-ranking. Row 1 is taken at epoch 130 of its original schedule and Rows 2–7 at their final epoch (120). Column maxima are in bold.
+E. Qualitative Analysis
+Pmubislub lodun-wicitikilp rejc on osskabub Osskabub-Ladu qaump ireguc emu chovn in Hig. 6 fom RB-WLNul. Akongcibu uesh qaump, lhu 22 11 jmubislub wicitikilp gmib ic owumkeib on lhu smoj, vhumu clmongum chebing remdc lodunc jmubislub ec wicitku. Osskabing otcleskuc gul kov csomuc fmor lhu lodun hueb of LWA, co lhuim dupc emu cajjmuccub lhmoagh , vhiku lhu wicitku jemlc of lhu lemgul duuj high csomuc (Hig. 6).
+Fig. 6. Token visibility predicted by MB-VDNet on four occluded Occluded-Duke queries. The right image of each pair shades every token of the 22 11 grid in green with opacity proportional to its predicted visibility; the bars below give the partition gate values for . Sign boards and occluding pedestrians receive low visibility. Faces are blurred.
+Qualitative retrieval rankings in Fig. 7 compare top-5 gallery matches between the baseline and MB-VDNet on challenging occluded queries. When substantial parts of a pedestrian are blocked, the baseline ranks visually similar impostors sharing the same occluder silhouette or background context ahead of the true identity. Integrating DVA key suppression, OPS-trained partition representations, and CSD feature alignment enables MB-VDNet to return the correct identity in all top-five positions for the three queries shown. The cost of this inference path is quantified next.
+F. Complexity and Inference Efficiency
+RB-WLNul duujc rakli-wiuv eagrunlelion enb eaxikiemp cajumwicion incibu lhu lmeining gmejh, co lhel mugakemizelion baming lmeining bouc nol meicu lhu bujkoprunl socl. Fmeining ic vhumu lhu uxlme jemerulumc cil. ROZ jmobasuc lhmuu 256 128 wiuvc (, , ) of uwump jubuclmien cerjku, enb lhu lmeining gmejh ekco sonleinc eaxikiemp gkotek skeccifiumc, BNNusd kepumc, lhu osskabub-clmuer jeml tmensh acub tp OPZ, enb lhu onu-vep CZL lueshum-clabunl ekignrunl, fom 104.732 R jemerulumc in lolek.
+Al infumunsu, ekk eaxikiemp lmeining wiuvc, offkinu cugrunlelion recdc, biclikkelion tmenshuc, enb mubanbenl clmuer skeccifiumc emu bicsembub. Uesh qaump om gekkump iregu jeccuc onsu lhmoagh lhu chemub WiF-B/16 tesdtonu, lhu kighlvuighl lodun wicitikilp hueb (2,305 jemerulumc), enb lhu jemekkuk finek tkosdc ( enb ) vilh skuen-clmuer jemlilion geling lo uril . Fetku WE sorjemuc lhu fakk sorjalelionek jmofiku of lhu mujmobasub tecukinu enb RB-WLNul on e cingku NWELEA A100 REJ 1g.20gt ckisu.
+Fig. 7. Top-5 retrieval results of the baseline (left) and MB-VDNet (right) for three occluded Occluded-Duke queries. Solid blue frames mark correct matches (same identity) and dashed brick frames mark wrong ones. In the first row, the baseline returns the occluding pedestrian, whereas MB-VDNet retrieves the target (faces blurred).
+Quantitatively, MB-VDNet adds only 0.002 M test-path parameters (93.087 M to 93.089 M) and 0.001 GFLOPs per image (47.241 to 47.242 GFLOPs; 23.621 GMACs), reflecting the 2,305-parameter token head and its broadcast key bias over 243 tokens. Batched throughput remains virtually unchanged: at batch size 32, per-image latency changes by +0.039 ms/img in bf16 (2.527 vs. 2.488 ms/img) and +0.020 ms/img in fp32 (20.324 vs. 20.304 ms/img). Single-image latency shifts by +0.830 ms in bf16 and +0.140 ms in fp32. Delivering +8.30% mAP and +5.79% Rank-1 improvement on Occluded-Duke for about 1.6% extra batched latency (about 11% at batch size 1) supports keeping MOS, OPS, and CSD confined to training.
+TABLE VI
+Computational Complexity and Latency Comparison at 256 × 128 Input Resolution.
+Method
+Total Params (M)
+Test Params (M)
+GFLOPs
+bf16 b=1 (ms)
+bf16 b=32 (ms/img)
+fp32 b=1 (ms)
+fp32 b=32 (ms/img)
+Baseline
+104.730
+93.087
+47.241
+7.379
+2.488
+25.595
+20.304
+RB-WLNul
+104.732
+93.089
+47.242
+8.209
+2.527
+25.735
+20.324
+Pmofikub on onu NWELEA A100-ZXR4-80JB REJ 1g.20gt ckisu. Fmeining jmosuccuc lhmuu wiuvc jum iregu, vhumuec lucl-liru infumunsu uwekaeluc e cingku skuen clmuer.
+V. Conclusion
+Fhic jejum jmucunlub RB-WLNul, e cingku-tesdtonu fmeruvomd fom osskabub jumcon mu-ibunlifiselion lhel cajjmuccuc osskabum inlumfumunsu vilhoal uxlme infumunsu clmuerc, uxlumnek buluslomc, om lucl-liru mu-mending. Jmoanbub in PH iniliekizelion fmor PumconWiF jmulmeinub on TIPumcon, ROZ jeimc uesh lmeining cerjku vilh skuen, smojjub, enb muekiclisekkp osskabub wiuvc ekongcibu offkinu cugrunlelion-bumiwub lodun-wicitikilp lemgulc. LWA jmubislc jelsh wicitikilp vilh e kighlvuighl lodun hueb lo cajjmucc osskabub dupc in tolh jemekkuk sojiuc of lhu finek lmencfomrum tkosd ( enb ), vhiku e lodun-ekignub jemlilion gelu vuighlc = 4 chaffkub tmenshuc on lhu skuen jelh. Limusl bicsmirineliwu lmeining of osskabub jemlilionc wie OPS, one-way clean-to-occluded feature alignment via CSD, camera-aware CCML, and global SC train all branches cohesively while leaving inference as a single ViT-B/16 forward pass.
+On Occluded-Duke, MB-VDNet reaches 71.89% mAP and 78.37% R1, +8.30 mAP and +5.79 R1 above the reproduced baseline and the highest mAP among the compared methods, and it keeps strong accuracy on P-DukeMTMC-reID, Market-1501, DukeMTMC-reID, and MSMT17 with a test path of 93.089 M parameters and 47.242 GFLOPs. The ablation identifies direct supervision of occluded partitions as the main source of this gain, with one-way distillation and cross-camera mining adding to it at no inference cost.
+Future directions include extending token-level key biasing and one-way occluded part supervision to video person re-identification across temporal occlusion sequences, incorporating lightweight cross-modal text queries for attribute-aware visibility filtering, and exploring unsupervised domain adaptation for unseen camera networks without target-domain annotations.
+Acknowledgment
+The authors gratefully acknowledge the High-Performance Computing (HPC) service of the Ministry of Higher Education and Scientific Research, Egypt (hpc.mohesr.gov.eg), which provided the computing resources for all experiments reported in this work.
+References
+[1] M. A. Fouad, H. M. Hamza, and K. M. Hosny, “A comprehensive survey on person Re-identification: methods, challenges, and future research directions,” Multimedia Tools Appl., vol. 85, no. 3, Art. no. 235, 2026. doi: 10.1007/s11042-026-21333-3.
+[2] M. A. Fouad, H. M. Hamza, M. Fouda, and K. M. Hosny, “OAD-OSNet: Occlusion-Aware Dual-Branch OSNet for Occluded Person Reidentification,” IEEE Internet Things J., vol. 13, no. 18, pp. 42184-42197, 2026. doi: 10.1109/jiot.2026.3711189.
+[3] M. A. Fouad, H. M. Hamza, and K. M. Hosny, “ARG-Net: Adaptive Relational Graph Network for occluded person Re-identification,” Appl. Soft Comput., vol. 199, Art. no. 115359, 2026. doi: 10.1016/j.asoc.2026.115359.
+[4] A. Dosovitskiy et al., “An image is worth 16x16 words: Transformers for image recognition at scale,” Proc. Int. Conf. Learn. Represent. (ICLR), 2021.
+[5] S. He, H. Luo, P. Wang, F. Wang, H. Li, and W. Jiang, “TransReID: Transformer-based Object Re-Identification,” Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), pp. 14993-15002, 2021. doi: 10.1109/iccv48922.2021.01474.
+[6] J. Miao, Y. Wu, P. Liu, Y. Ding, and Y. Yang, “Pose-Guided Feature Alignment for Occluded Person Re-Identification,” Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), pp. 542-551, 2019. doi: 10.1109/iccv.2019.00063.
+[7] S. Gao, J. Wang, H. Lu, and Z. Liu, “Pose-Guided Visible Part Matching for Occluded Person ReID,” Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), pp. 11741-11749, 2020. doi: 10.1109/cvpr42600.2020.01176.
+[8] S. Dou, Y. Tu, Y. Lin, J. Gao, and C. Zhao, “Decouple Re-Identification and Human Parsing for Occluded Person Re-Identification,” IEEE Trans. Biometrics, Behav., Identity Sci., vol. 8, no. 4, pp. 666-677, 2026. doi: 10.1109/tbiom.2026.3680760.
+[9] Z. Zhong, L. Zheng, G. Kang, S. Li, and Y. Yang, “Random Erasing Data Augmentation,” Proc. AAAI Conf. Artif. Intell., vol. 34, no. 7, pp. 13001-13008, 2020. doi: 10.1609/aaai.v34i07.7000.
+[10] S. Sun, J. Lin, J. Weng, Z. Liu, S. Li, and Z. Luo, “COPE: Consistent occlusion and prompt enhancement network for occluded person re-identification,” Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), pp. 11293-11302, 2026.
+[11] B. Xu, L. He, J. Liang, and Z. Sun, “Learning Feature Recovery Transformer for Occluded Person Re-Identification,” IEEE Trans. Image Process., vol. 31, pp. 4651-4662, 2022. doi: 10.1109/tip.2022.3186759.
+[12] T. Wang et al., “Feature Completion Transformer for Occluded Person Re-Identification,” IEEE Trans. Multimedia, vol. 26, pp. 8529-8542, 2024. doi: 10.1109/tmm.2024.3379908.
+[13] M. A. Fouad, H. M. Hamza, and K. M. Hosny, “Robust vision transformer-based framework for person re-identification through occlusion-aware training,” Multimedia Tools Appl., vol. 85, no. 3, Art. no. 190, 2026. doi: 10.1007/s11042-026-21267-w.
+[14] B. Hu, X. Wang, and W. Liu, “PersonViT: Large-scale self-supervised vision transformer for person re-identification,” Mach. Vis. Appl., vol. 36, no. 2, Art. no. 32, 2025. doi: 10.1007/s00138-025-01659-y.
+[15] D. Fu et al., “Unsupervised pre-training for person re-identification,” Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), pp. 14745-14754, 2021. doi: 10.1109/cvpr46437.2021.01451.
+[16] K. He, G. Gkioxari, P. Dollar, and R. Girshick, “Mask R-CNN,” Proc. IEEE Int. Conf. Comput. Vis. (ICCV), pp. 2980-2988, 2017. doi: 10.1109/iccv.2017.322.
+[17] Y. Li, Y. Liu, H. Zhang, C. Zhao, Z. Wei, and D. Miao, “Occlusion-Aware Transformer With Second-Order Attention for Person Re-Identification,” IEEE Trans. Image Process., vol. 33, pp. 3200-3211, 2024. doi: 10.1109/tip.2024.3393360.
+[18] Y. Xie, Y. Cheng, J. Wu, H. Zhang, Y. Zhou, and S. Han, “SCING: Toward More Efficient and Robust Person Re-Identification Through Selective Cross-Modal Prompt Tuning,” IEEE Trans. Multimedia, vol. 28, pp. 14470-14481, 2026. doi: 10.1109/tmm.2026.3726316.
+[19] C. Wang, X. Gao, M. Wu, S.-K. Lam, S. He, and P. Tiwari, “Looking Clearer With Text: A Hierarchical Context Blending Network for Occluded Person Re-Identification,” IEEE Trans. Inf. Forensics Security, vol. 20, pp. 4296-4307, 2025. doi: 10.1109/tifs.2025.3558586.
+[20] G. Lin, S. Yang, W.-S. Zheng, Z. Li, and Z. Huang, “A Semantically Guided and Focused Network for Occluded Person Re-Identification,” IEEE Trans. Inf. Forensics Security, vol. 20, pp. 9716-9731, 2025. doi: 10.1109/tifs.2025.3608672.
+[21] X. Liu, J. Guo, H. Chen, Q. Miao, Y. Xi, and R. Liu, “Adaptive Occlusion-Aware Network for Occluded Person Re-Identification,” IEEE Trans. Circuits Syst. Video Technol., vol. 35, no. 5, pp. 5067-5077, 2025. doi: 10.1109/tcsvt.2024.3524555.
+[22] P. Dutta, P. Jonnalagedda, and B. Bhanu, “POANET: Parts-Based Occlusion Aware Network for Person Re-Identification,” IEEE Trans. Biometrics, Behav., Identity Sci., vol. 8, no. 2, pp. 218-231, 2026. doi: 10.1109/tbiom.2025.3641048.
+[23] H. Tan, X. Liu, B. Yin, and X. Li, “MHSA-Net: Multihead Self-Attention Network for Occluded Person Re-Identification,” IEEE Trans. Neural Netw. Learn. Syst., vol. 34, no. 11, pp. 8210-8224, 2023. doi: 10.1109/tnnls.2022.3144163.
+[24] M. Jia, X. Cheng, S. Lu, and J. Zhang, “Learning Disentangled Representation Implicitly Via Transformer for Occluded Person Re-Identification,” IEEE Trans. Multimedia, vol. 25, pp. 1294-1305, 2023. doi: 10.1109/tmm.2022.3141267.
+[25] L. Wang, S. Cheng, A. Du, and Y. Chen, “Diversity Occlusion-Aware Model for Occluded Person Re-Identification,” IEEE Trans. Circuits Syst. Video Technol., vol. 36, no. 11, pp. 17064-17078, 2026. doi: 10.1109/tcsvt.2026.3720384.
+[26] Y. Li et al., “Dynamic Mosaics: Saliency-Guided Adaptive Masking for Occluded Person Re-Identification,” IEEE Trans. Multimedia, vol. 28, pp. 10655-10665, 2026. doi: 10.1109/tmm.2026.3704821.
+[27] R. Hou, B. Ma, H. Chang, X. Gu, S. Shan, and X. Chen, “Feature Completion for Occluded Person Re-Identification,” IEEE Trans. Pattern Anal. Mach. Intell., 2021. doi: 10.1109/tpami.2021.3079910.
+[28] G. Zhang, Y. Yang, Y. Zheng, G. Martin, and R. Wang, “Mask-Aware Hierarchical Aggregation Transformer for Occluded Person Re-Identification,” IEEE Trans. Circuits Syst. Video Technol., vol. 35, no. 6, pp. 5821-5832, 2025. doi: 10.1109/tcsvt.2025.3531142.
+[29] Z. Li, H. Zhang, L. Zhu, J. Sun, and L. Liu, “Heterogeneous Generative Tokens and Distance-Aware Recovery Network for Occluded Person Re-Identification,” IEEE Trans. Circuits Syst. Video Technol., vol. 35, no. 5, pp. 5022-5036, 2025. doi: 10.1109/tcsvt.2024.3519312.
+[30] Y. Li, Y. Liu, H. Zhang, C. Zhao, Z. Wei, and D. Miao, “UD-Gaussian: Uncertainty-Driven Gaussian Modeling for Occluded Person Re-Identification,” IEEE Trans. Image Process., vol. 35, pp. 2889-2900, 2026. doi: 10.1109/tip.2026.3672380.
+[31] Z. Liu, G. Li, and Y. Tian, “AMFOR: Adaptive Multi-Granularity Fusion and Occlusion Reconstruction for Person Re-Identification,” IEEE Trans. Multimedia, vol. 28, pp. 2536-2549, 2026. doi: 10.1109/tmm.2026.3651007.
+[32] P. Dutta and B. Bhanu, “Latent Diffusion-Guided Feature Inpainting for Occluded Person Re-Identification With Hybrid Re-Ranking,” IEEE Trans. Circuits Syst. Video Technol., vol. 36, no. 8, pp. 12531-12544, 2026. doi: 10.1109/tcsvt.2026.3681512.
+[33] G. Hinton, O. Vinyals, and J. Dean, “Distilling the knowledge in a neural network,” arXiv preprint arXiv:1503.02531, 2015.
+[34] L. Zheng, L. Shen, L. Tian, S. Wang, J. Wang, and Q. Tian, “Scalable person re-identification: A benchmark,” Proc. IEEE Int. Conf. Comput. Vis. (ICCV), pp. 1116-1124, 2015. doi: 10.1109/iccv.2015.133.
+[35] L. Wei, S. Zhang, W. Gao, and Q. Tian, “Person transfer GAN to bridge domain gap for person re-identification,” Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), pp. 79-88, 2018. doi: 10.1109/cvpr.2018.00016.
+[36] H. Luo et al., “A strong baseline and batch normalization neck for deep person re-identification,” IEEE Trans. Multimedia, vol. 22, no. 10, pp. 2597-2609, 2020. doi: 10.1109/tmm.2019.2958756.
+[37] A. Hermans, L. Beyer, and B. Leibe, “In defense of the triplet loss for person re-identification,” arXiv preprint arXiv:1703.07737, 2017.
+[38] J. Zhuo, Z. Chen, J. Lai, and G. Wang, “Occluded person re-identification,” Proc. IEEE Int. Conf. Multimedia Expo (ICME), pp. 1-6, 2018. doi: 10.1109/icme.2018.8486568.
+[39] Z. Zheng, L. Zheng, and Y. Yang, “Unlabeled samples generated by GAN improve the person re-identification baseline in vitro,” Proc. IEEE Int. Conf. Comput. Vis. (ICCV), pp. 3774-3782, 2017. doi: 10.1109/iccv.2017.405.
+[40] E. Ristani, F. Solera, R. Zou, R. Cucchiara, and C. Tomasi, “Performance measures and a data set for multi-target, multi-camera tracking,” Proc. Eur. Conf. Comput. Vis. Workshops (ECCVW), pp. 17-35, 2016. doi: 10.1007/978-3-319-48881-3_2.
+Mohammed Abusarie Fouad received the B.Sc. degree from the Faculty of Information Technology and Computer Science, Sinai University, Egypt, in 2022, and the M.Sc. degree from the Department of Information Technology, Faculty of Computers and Informatics, Zagazig University, Egypt, in 2026, where he is currently pursuing the Ph.D. degree. He is currently with the Department of Computer Engineering, Faculty of Engineering Technology, ElSewedy University of Technology, Cairo, Egypt. His research interests include deep learning, pattern recognition, and computer vision, with a focus on person re-identification.
+Hanaa M. Hamza musuiwub lhu B.Zs., R.Zs., enb Ph.L. bugmuuc fmor lhu Hesaklp of Corjalumc enb Enfomrelisc, Segezig Iniwumcilp, Ugpjl. Zhu ic sammunlkp en Accosielu Pmofuccom vilh lhu Lujemlrunl of Enfomrelion Fushnokogp, Hesaklp of Corjalumc enb Enfomrelisc, Segezig Iniwumcilp. Zhu hec jatkichub romu lhen 25 jejumc in inlumnelionek yoamnekc. Dum mucuemsh inlumuclc inskabu iregu jmosuccing, sorjalum wicion, enb raklirubie cusamilp.
+Khekib R. Docnp (Zuniom Rurtum, EUUU) vec tomn in Segezig, Ugpjl, in 1966. Du musuiwub lhu B.Zs., R.Zs., enb Ph.L. bugmuuc fmor Segezig Iniwumcilp, Ugpjl, in 1988, 1994, enb 2000, mucjusliwukp. Hmor 1997 lo 1999, hu vec e Wiciling Zshokem vilh lhu Iniwumcilp of Rishigen, Ann Amtom, RE, IZA, enb lhu Iniwumcilp of Cinsinneli, Cinsinneli, OD, IZA. Du ic sammunlkp e Pmofuccom of infomrelion lushnokogp vilh lhu Hesaklp of Corjalumc enb Enfomrelisc, Segezig Iniwumcilp. Du ic e Zuniom Rurtum of ACR. Du hec ubilub foam toodc enb jatkichub romu lhen 200 jejumc in inlumnelionek yoamnekc, enb hu cumwuc ec en ubilom enb csiunlifis muwiuvum fom romu lhen 100 inlumnelionek yoamnekc. Du vec kiclub erong lhu loj 2% of csiunliclc in lhu Zlenfomb mendingc fmor 2021 lo 2025. Dic mucuemsh inlumuclc inskabu raklirubie cusamilp, nuxl-gunumelion sorjaling jemebigrc, lhu Enlumnul of Fhingc, ojlirizelion, enb emlifisiek inlukkigunsu.

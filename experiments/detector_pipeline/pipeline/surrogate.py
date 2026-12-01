@@ -216,6 +216,10 @@ def fit_mimic(
         "univariate": uni,
         "weights": {d: final["coef"][k + 1] for k, d in enumerate(dets)},  # type: ignore[index]
         "intercept": final["coef"][0],  # type: ignore[index]
+        # the coefficients live on the standardised scale; without these two vectors
+        # every prediction is made in the wrong units and saturates at 0 or 1
+        "centres": final["centres"],
+        "scales": final["scales"],
         "medians": med_all,
         "detectors": dets,
         "isotonic": {"x": cal["x"], "y": cal["y"], "residual_sd": cal["residual_sd"]},
@@ -231,17 +235,31 @@ def fit_mimic(
 
 
 def score_paragraph(mimic: Dict[str, object], values: Dict[str, Optional[float]]) -> Optional[float]:
-    """Apply a fitted mimic to one paragraph's detector values (probability of a flag)."""
+    """Apply a fitted mimic to one paragraph's detector values (probability of a flag).
+
+    The coefficients were fitted on standardised features, so the values must be put
+    on the same scale before they are multiplied. Skipping that step produces
+    probabilities that sit at exactly 0 or 1 for every paragraph -- confident-looking
+    and meaningless -- which is why a mimic without ``centres``/``scales`` is refused.
+    """
     if mimic.get("status") != "fitted":
         return None
+    if "centres" not in mimic or "scales" not in mimic:
+        raise ValueError(
+            "surrogate.json has no centres/scales: it was fitted before the standardisation "
+            "fix and its coefficients are on the wrong scale. Refit it."
+        )
     dets: List[str] = mimic["detectors"]  # type: ignore[assignment]
     medians: List[float] = mimic["medians"]  # type: ignore[assignment]
+    centres: List[float] = mimic["centres"]  # type: ignore[assignment]
+    scales: List[float] = mimic["scales"]  # type: ignore[assignment]
     weights: Dict[str, float] = mimic["weights"]  # type: ignore[assignment]
     z = float(mimic["intercept"])  # type: ignore[arg-type]
     for j, det in enumerate(dets):
         v = values.get(det)
         x = medians[j] if v is None else float(v)
-        z += weights[det] * x
+        scale = scales[j] if scales[j] else 1.0
+        z += weights[det] * ((x - centres[j]) / scale)
     return stats.sigmoid(z)
 
 

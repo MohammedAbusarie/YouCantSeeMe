@@ -33,7 +33,8 @@ def test_docx_extraction_keeps_paragraph_order(tmp_path: Path):
     assert "First paragraph here." in text
     assert "Second paragraph & more." in text  # the tab is normalised to a space
     assert text.index("First") < text.index("Second") < text.index("Third")
-    assert text.count("\n") == 2
+    # the empty <w:p/> is a real paragraph, so it contributes a blank line
+    assert text.count("\n") == 3
 
 
 def test_docx_part_text_preserves_tabs_before_normalisation():

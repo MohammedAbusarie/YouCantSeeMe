@@ -21,13 +21,28 @@ DEFAULT = [
     "roberta-base-openai-detector",
 ]
 
+#: only what transformers actually loads. Without this, snapshot_download also
+#: fetches tf_model.h5 (~655 MB) and flax_model.msgpack (~653 MB) per repository,
+#: which is how a 1.3 GB stack turned into 3.1 GB on a 40 GB quota.
+ALLOW = [
+    "*.json",
+    "*.txt",
+    "*.model",
+    "*.safetensors",
+    "*.bin",
+    "*.py",
+]
+
 
 def dir_size_mb(path: str) -> float:
     total = 0
     for base, _dirs, files in os.walk(path):
         for f in files:
+            full = os.path.join(base, f)
+            if os.path.islink(full):
+                continue
             try:
-                total += os.path.getsize(os.path.join(base, f))
+                total += os.path.getsize(full)
             except OSError:
                 pass
     return total / (1024 * 1024)
@@ -57,7 +72,7 @@ def main() -> int:
     for repo in wanted:
         t0 = time.time()
         try:
-            path = snapshot_download(repo_id=repo)
+            path = snapshot_download(repo_id=repo, allow_patterns=ALLOW)
             dt = time.time() - t0
             print(f"ok   {repo:<44} {dt:6.1f}s -> {path}")
         except Exception as exc:  # noqa: BLE001
